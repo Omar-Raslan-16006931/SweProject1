@@ -173,3 +173,23 @@ currency switcher/footer/404, itineraries). It built and rendered each page agai
 shapes before writing the code into the task files; each member logs their own entry when applying their file. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
 team leader before merging. No credentials were shared with the AI.
 ================================================
+
+================================================
+Date: 2026-12-03
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, PAY-01, PAY-02, GEN-06
+
+Prompt:
+"sure" (after the AI proposed to build the team leader's part next, starting with flight search -> booking).
+
+How the output was used:
+The AI read the backend flight, booking and payment contracts and built the flight pages in the frontend:
+/flights (one-way and round-trip search with passenger types, cabin filter, price filter and sorting, selecting a
+cabin per flight), /flights/[id] (local times, cabins, seats left, baggage and cancellation policy), /flights/book
+(passenger details with extra bags, price check through POST /flight-bookings, then the 10-minute seat hold) and a
+shared /checkout/[type]/[id] page used by flights and hotels (hold countdown, policy acceptance, Stripe Elements card
+payment in test mode, waiting for the webhook confirmation, e-ticket download). The Stripe publishable key comes
+from the backend response, so no key is stored in the frontend. Checked with a production build and with mocked API
+responses in a headless browser; to be tested by the team leader against the real backend. No credentials were shared.
+================================================

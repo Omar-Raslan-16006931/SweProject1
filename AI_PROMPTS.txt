@@ -155,13 +155,18 @@ Related Requirement: Milestone 2 - frontend foundation; ACC-01, ACC-04, ACC-05, 
 Prompt:
 "I want a simple clean calm blue theme, modern UI, simple icons and Apple-level animations ... light mode only.
 Split the work across members, giving me most of it and the most important ones, and leave them very easy stuff."
-Follow-up: "yes go" (build the frontend foundation first, on its own branch, show it before pushing).
+Follow-ups: "yes go" (build the frontend foundation first, on its own branch, show it before pushing);
+"design is ugly and like AI slop, make it cleaner, minimalist, better icons, better home page and sections",
+"use /unslop /animejs /find-animation-opportunities /ui-ux-pro-max" (design-review skills used by the AI).
 
 How the output was used:
 The AI created the Next.js 16 app in frontend/: the calm-blue light theme (Tailwind tokens, Inter font), the shared
 UI kit (buttons, cards, form fields, badges, modals, toasts, tabs, pagination, loading/empty/error states), Framer
 Motion spring presets and page transitions, the API client (cookie auth, automatic session refresh, backend error
 format), auth and currency contexts, the navbar with unread-notification badge, the home page and the login,
-register and change-password pages. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
+register and change-password pages. After the team leader's review it redid the look: neutral surfaces with one blue
+accent, hairline borders instead of shadows, 16/18px line icons, a mono face for prices and times, and a home page
+with a coded boarding-pass preview (anime.js draws the route and ticks the 10-minute hold) plus feature, booking-steps
+and currency sections whose text only states what the backend already does. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
 team leader before merging. No credentials were shared with the AI.
 ================================================

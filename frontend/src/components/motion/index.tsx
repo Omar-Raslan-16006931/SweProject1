@@ -26,3 +26,4 @@ export function FadeIn({ children, ...rest }: HTMLMotionProps<"div">) {
     </motion.div>
   );
 }
+export { Reveal } from "./Reveal";

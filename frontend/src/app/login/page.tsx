@@ -36,13 +36,13 @@ function LoginForm() {
 
   return (
     <AuthCard
-      title="Welcome back"
-      subtitle="Log in to manage your trips and bookings."
-      footer={<>New here? <Link href="/register" className="font-medium text-brand-600 hover:underline">Create an account</Link></>}
+      title="Log in"
+      subtitle="Manage your bookings and trip plans"
+      footer={<>New here? <Link href="/register" className="text-brand-700 underline-offset-4 hover:underline">Create an account</Link></>}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        {expired && !error && <Alert tone="info">Your session expired after 30 minutes of inactivity. Please log in again.</Alert>}
-        {params.get("registered") && !error && <Alert tone="success">Account created. You can log in now.</Alert>}
+        {expired && !error && <Alert tone="info">Your session expired after 30 minutes of inactivity. Please log in again</Alert>}
+        {params.get("registered") && !error && <Alert tone="success">Account created. You can log in now</Alert>}
         {error && <Alert>{error}</Alert>}
         <Field label="Email">
           <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

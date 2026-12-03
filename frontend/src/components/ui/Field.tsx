@@ -2,8 +2,8 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAt
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xl border border-line bg-surface px-4 text-[15px] text-ink placeholder:text-muted/70 " +
-  "transition-[border-color,box-shadow] outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 " +
+  "w-full rounded-[10px] border border-ink/12 bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted " +
+  "transition-[border-color,box-shadow] outline-none hover:border-ink/20 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 " +
   "disabled:opacity-60";
 
 const invalid = "border-danger focus:border-danger focus:ring-red-100";
@@ -18,7 +18,7 @@ const invalid = "border-danger focus:border-danger focus:ring-red-100";
 export function Field({ label, error, hint, children, className }: { label?: string; error?: string; hint?: string; children: ReactNode; className?: string }) {
   return (
     <label className={cn("flex flex-col gap-1.5", className)}>
-      {label && <span className="text-sm font-medium text-ink">{label}</span>}
+      {label && <span className="text-sm font-medium text-ink-2">{label}</span>}
       {children}
       {error ? <span className="text-sm text-danger">{error}</span> : hint ? <span className="text-sm text-muted">{hint}</span> : null}
     </label>
@@ -53,7 +53,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 export function Checkbox({ children, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { children?: ReactNode }) {
   return (
     <label className={cn("inline-flex cursor-pointer items-center gap-2.5 text-[15px] text-ink", className)}>
-      <input type="checkbox" className="size-4.5 cursor-pointer accent-brand-500" {...rest} />
+      <input type="checkbox" className="size-4 cursor-pointer accent-brand-600" {...rest} />
       {children}
     </label>
   );

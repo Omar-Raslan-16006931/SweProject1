@@ -1,7 +1,7 @@
 # Frontend (Milestone 2)
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + Framer Motion + Lucide icons.
-Calm blue theme, **light mode only**.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + Framer Motion + anime.js + Lucide icons.
+Calm blue theme, **light mode only**. Quiet neutral surfaces, one blue accent used rarely.
 
 ## Run
 
@@ -19,12 +19,20 @@ To point at another backend, copy `.env.example` to `.env.local` and change `BAC
 ## Rules for every page (team + AI)
 
 1. Use the shared pieces below. Do not add new UI or animation libraries.
-2. Colours only from the theme: `brand-*`, `ink`, `muted`, `canvas`, `surface`, `line`, `success`, `warning`, `danger`.
-3. Icons: `lucide-react`, shown **raw**: no background colour, tile or circle behind an icon.
-4. Animations: Framer Motion with the springs in `src/lib/motion.ts` (`spring`, `softSpring`, `fadeUp`, `stagger`).
-5. Call the backend only through `api` from `src/lib/api.ts` (or the `useApi` hook).
-6. Pages that need login are wrapped in `<RequireAuth>`.
-7. Each page is a client component (`"use client"` at the top); read route params with `useParams()`.
+2. Colours only from the theme: `canvas` (page), `surface` (cards), `raised` (hover/active), `ink` / `ink-2` / `muted`
+   (primary / secondary / meta text), `line` (hairline borders), `brand-600` (the one accent: primary button, links,
+   selection), `success`, `warning`, `danger`. No gradients, glows, coloured shadows or coloured backgrounds.
+3. Icons: `lucide-react` at `size={16}` or `{18}` with `strokeWidth={1.5}`, coloured `text-muted` or `text-ink-2`,
+   shown **raw**: no background colour, tile or circle behind an icon. No emoji.
+4. Type: Inter, weights 400 and 500 only (`font-medium`), sentence case, no uppercase labels. Prices, times, codes
+   and counts use `font-mono tabular-nums`. No exclamation marks; short labels and titles have no trailing period.
+5. Shape: inputs and buttons `rounded-[10px]`, cards `rounded-2xl`, tags `rounded-md`. Spacing on the 4px grid.
+6. Motion: one easing curve. Use the presets in `src/lib/motion.ts` (`quick`, `spring`, `softSpring`, `fadeUp`,
+   `stagger`) and `<Stagger>`, `<FadeIn>`, `<Reveal>`. Press = tiny scale (0.98), hover = colour change only.
+   No looping, bouncing, floating or hover lifts. Animate only opacity, transform and colour.
+7. Call the backend only through `api` from `src/lib/api.ts` (or the `useApi` hook).
+8. Pages that need login are wrapped in `<RequireAuth>`.
+9. Each page is a client component (`"use client"` at the top); read route params with `useParams()`.
 
 ## Folder map
 
@@ -33,8 +41,9 @@ src/
   app/                    one folder per route (page.tsx)
   components/ui/          Button, Card, Field/Input/Textarea/Select/Checkbox, Badge, Modal, ConfirmModal,
                           Spinner, Skeleton, EmptyState, ErrorState, Alert, PageHeader, Pagination, Tabs, Toast
-  components/motion/      Stagger, FadeIn
-  components/layout/      Navbar, Footer, Container, RequireAuth, AuthCard, CurrencySwitcher
+  components/motion/      Stagger, FadeIn, Reveal (fade in on scroll)
+  components/home/        TripPreview (hero boarding pass, anime.js route + hold timer)
+  components/layout/      Navbar, Logo, Footer, Container, RequireAuth, AuthCard, CurrencySwitcher
   lib/api.ts              api.get/post/patch/put/del, ApiError, errorMessage
   lib/use-api.ts          useApi(path, query) -> { data, loading, error, reload, setData }
   lib/auth.tsx            useAuth() -> { user, loading, login, logout, refreshUser }

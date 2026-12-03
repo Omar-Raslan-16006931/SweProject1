@@ -48,9 +48,9 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
-      title="Create your account"
-      subtitle="Start planning and booking your trips."
-      footer={<>Already have an account? <Link href="/login" className="font-medium text-brand-600 hover:underline">Log in</Link></>}
+      title="Create an account"
+      subtitle="Book flights and hotels and plan every day of your trip"
+      footer={<>Already have an account? <Link href="/login" className="text-brand-700 underline-offset-4 hover:underline">Log in</Link></>}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         {error && <Alert>{error}</Alert>}

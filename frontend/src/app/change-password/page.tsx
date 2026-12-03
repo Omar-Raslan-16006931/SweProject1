@@ -41,7 +41,7 @@ function ChangePasswordForm() {
   return (
     <AuthCard
       title="Change password"
-      subtitle={user?.mustChangePassword ? "You are using a temporary password. Set a new one to continue." : "Choose a new password."}
+      subtitle={user?.mustChangePassword ? "You are using a temporary password. Set a new one to continue" : "Choose a new password"}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {error && <Alert>{error}</Alert>}

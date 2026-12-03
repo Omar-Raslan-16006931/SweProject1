@@ -26,20 +26,20 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="absolute inset-0 bg-slate-900/25 backdrop-blur-sm" onClick={onClose} />
+          <motion.div className="absolute inset-0 bg-ink/40" onClick={onClose} />
           <motion.div
             role="dialog"
             aria-modal="true"
-            className="relative w-full max-w-lg rounded-2xl bg-surface p-6 shadow-lift"
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            className="relative w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-float"
+            initial={{ opacity: 0, scale: 0.98, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            exit={{ opacity: 0, scale: 0.98, y: 4, transition: { duration: 0.14 } }}
             transition={spring}
           >
             <div className="mb-4 flex items-center justify-between gap-4">
-              {title && <h2 className="text-lg font-semibold">{title}</h2>}
+              {title && <h2 className="text-lg font-medium">{title}</h2>}
               <button onClick={onClose} aria-label="Close" className="ml-auto cursor-pointer text-muted transition-colors hover:text-ink">
-                <X size={20} />
+                <X size={18} strokeWidth={1.5} />
               </button>
             </div>
             {children}
@@ -74,15 +74,15 @@ export function ConfirmModal({
     <Modal open={open} onClose={onClose} title={title}>
       <div className="text-[15px] text-muted">{message}</div>
       <div className="mt-6 flex justify-end gap-3">
-        <button onClick={onClose} className="h-11 cursor-pointer rounded-xl px-5 text-[15px] font-medium text-ink hover:bg-brand-50">
+        <button onClick={onClose} className="h-11 cursor-pointer rounded-[10px] px-5 text-[15px] font-medium text-ink-2 transition-colors hover:bg-raised hover:text-ink">
           Cancel
         </button>
         <button
           onClick={onConfirm}
           disabled={loading}
-          className={`h-11 cursor-pointer rounded-xl px-5 text-[15px] font-medium text-white shadow-soft disabled:opacity-50 ${danger ? "bg-danger" : "bg-brand-500 hover:bg-brand-600"}`}
+          className={`h-11 cursor-pointer rounded-[10px] px-5 text-[15px] font-medium text-white transition-colors disabled:opacity-50 ${danger ? "bg-danger hover:bg-red-700" : "bg-brand-600 hover:bg-brand-700"}`}
         >
-          {loading ? "Please wait..." : confirmText}
+          {loading ? "Please wait" : confirmText}
         </button>
       </div>
     </Modal>

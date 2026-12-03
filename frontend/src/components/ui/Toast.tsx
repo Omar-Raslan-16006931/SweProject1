@@ -30,15 +30,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
+              role="status"
+              aria-live="polite"
               key={t.id}
               layout
-              initial={{ opacity: 0, y: 24, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.97 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4, transition: { duration: 0.14 } }}
               transition={spring}
-              className="pointer-events-auto flex items-center gap-2.5 rounded-2xl border border-line bg-surface/90 px-4 py-3 text-sm font-medium shadow-lift backdrop-blur-xl"
+              className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink shadow-float"
             >
-              {t.kind === "success" ? <CircleCheck size={18} className="text-success" /> : <CircleAlert size={18} className="text-danger" />}
+              {t.kind === "success" ? <CircleCheck size={16} strokeWidth={1.5} className="text-success" /> : <CircleAlert size={16} strokeWidth={1.5} className="text-danger" />}
               {t.message}
             </motion.div>
           ))}

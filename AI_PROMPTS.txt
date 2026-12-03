@@ -145,3 +145,23 @@ kept on reschedule, room occupancy cannot drop below booked guests, a clear star
 and stable paging (no item repeated or skipped when sort values tie).
 The FXRatesAPI integration was also checked live. No credentials were shared with the AI.
 ================================================
+
+================================================
+Date: 2026-12-03
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: Milestone 2 - frontend foundation; ACC-01, ACC-04, ACC-05, ACC-06, ACC-07a, ACC-08, ACC-13, GEN-01
+
+Prompt:
+"I want a simple clean calm blue theme, modern UI, simple icons and Apple-level animations ... light mode only.
+Split the work across members, giving me most of it and the most important ones, and leave them very easy stuff."
+Follow-up: "yes go" (build the frontend foundation first, on its own branch, show it before pushing).
+
+How the output was used:
+The AI created the Next.js 16 app in frontend/: the calm-blue light theme (Tailwind tokens, Inter font), the shared
+UI kit (buttons, cards, form fields, badges, modals, toasts, tabs, pagination, loading/empty/error states), Framer
+Motion spring presets and page transitions, the API client (cookie auth, automatic session refresh, backend error
+format), auth and currency contexts, the navbar with unread-notification badge, the home page and the login,
+register and change-password pages. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
+team leader before merging. No credentials were shared with the AI.
+================================================

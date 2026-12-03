@@ -167,6 +167,9 @@ format), auth and currency contexts, the navbar with unread-notification badge, 
 register and change-password pages. After the team leader's review it redid the look: neutral surfaces with one blue
 accent, hairline borders instead of shadows, 16/18px line icons, a mono face for prices and times, and a home page
 with a coded boarding-pass preview (anime.js draws the route and ticks the 10-minute hold) plus feature, booking-steps
-and currency sections whose text only states what the backend already does. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
+and currency sections whose text only states what the backend already does.
+The AI also prepared six task files for the team members' pages (blog, profile, notifications, hotel reviews,
+currency switcher/footer/404, itineraries). It built and rendered each page against the real backend response
+shapes before writing the code into the task files; each member logs their own entry when applying their file. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
 team leader before merging. No credentials were shared with the AI.
 ================================================

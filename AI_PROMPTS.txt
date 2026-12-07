@@ -175,6 +175,33 @@ team leader before merging. No credentials were shared with the AI.
 ================================================
 
 ================================================
+Date: 2026-12-04
+Student: Mohamed Sherif Ahmed
+Tool: GitHub Copilot (VS Code) + task file prepared in the team leader's Claude session
+Related Requirement: GEN-12, ACC-09, ITN-18
+
+Prompt:
+"Do everything in this file, step by step, in my local copy of the SweProject1 repo." (task file: Mohamed_Currency_Footer_404.md)
+
+How the output was used:
+The AI created the files listed in the task file (frontend/src/components/layout/CurrencySwitcher.tsx, frontend/src/components/layout/Footer.tsx, frontend/src/app/not-found.tsx) with the code from
+the task file, logged this entry, committed on feature/frontend-currency-footer and opened a pull request into develop for the team
+leader to review and test. No credentials were shared with the AI.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Saeed Mahmoud
+Tool: Claude (Anthropic) + task file prepared in the team leader's Claude session
+Related Requirement: ITN-01, ITN-03, ITN-09, ITN-14, ITN-18, ITN-20
+
+Prompt:
+"Do everything in this file, step by step, in my local copy of the SweProject1 repo." (task file: Saeed_Itineraries.md)
+
+How the output was used:
+The AI created the files listed in the task file (frontend/src/app/itineraries/page.tsx, frontend/src/app/itineraries/[id]/page.tsx) with the code from
+the task file, logged this entry, committed on feature/frontend-itineraries and opened a pull request into develop for the team
+leader to review and test. No credentials were shared with the AI.
 Date: 2026-12-03
 Student: Omar Raslan (team leader)
 Tool: Claude (Anthropic)

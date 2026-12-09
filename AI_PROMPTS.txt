@@ -220,3 +220,16 @@ payment in test mode, waiting for the webhook confirmation, e-ticket download). 
 from the backend response, so no key is stored in the frontend. Checked with a production build and with mocked API
 responses in a headless browser; to be tested by the team leader against the real backend. No credentials were shared.
 ================================================
+
+================================================
+Date: 2026-12-08
+Student: Karim Ahmed Abdulkarim
+Tool: ChatGPT (OpenAI) + task file prepared in the team leader's Claude session
+Related Requirement: HTL-23, HTL-24
+
+Prompt:
+"Do everything in this file, step by step, in my local copy of the SweProject1 repo." (task file: Karim_Reviews.md)
+
+How the output was used:
+The AI assisted in creating the files listed in the task file (frontend/src/components/reviews/Stars.tsx, frontend/src/app/hotels/[id]/reviews/page.tsx, frontend/src/app/hotel-bookings/[id]/review/page.tsx) with the provided code, documented this entry, and guided the student through the Git workflow. The changes will be committed on feature/frontend-reviews and submitted through a pull request into develop for the team leader to review and test. No credentials were shared with the AI.
+================================================

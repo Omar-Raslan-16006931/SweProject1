@@ -233,3 +233,15 @@ Prompt:
 How the output was used:
 The AI assisted in creating the files listed in the task file (frontend/src/components/reviews/Stars.tsx, frontend/src/app/hotels/[id]/reviews/page.tsx, frontend/src/app/hotel-bookings/[id]/review/page.tsx) with the provided code, documented this entry, and guided the student through the Git workflow. The changes will be committed on feature/frontend-reviews and submitted through a pull request into develop for the team leader to review and test. No credentials were shared with the AI.
 ================================================
+================================================
+Date: 2026-12-10
+Student: Yehia Atallah
+Tool: Gemini (Google)
+Related Requirement: BLG-02, BLG-05, BLG-06, BLG-09
+
+Prompt:
+"Help me build the Next.js blog list page (frontend/src/app/blog/page.tsx) and single post page (frontend/src/app/blog/[id]/page.tsx) using our existing UI kit, useApi hook, and auth context. The blog list should support keyword search, tag filtering, and pagination via GET /api/posts. The post detail page should fetch GET /api/posts/:id, allow logged-in users to toggle likes via POST/DELETE /api/posts/:id/like, and post comments via POST /api/posts/:id/comments."
+
+How the output was used:
+Reviewed and integrated the generated Next.js components into frontend/src/app/blog/page.tsx and frontend/src/app/blog/[id]/page.tsx on the feature/frontend-blog branch, verified imports against the shared frontend foundation, and opened a pull request into develop. No credentials were shared with the AI.
+================================================

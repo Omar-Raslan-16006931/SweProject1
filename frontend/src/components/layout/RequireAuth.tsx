@@ -19,7 +19,7 @@ export function RequireAuth({ children, roles }: { children: ReactNode; roles?: 
 
   useEffect(() => {
     if (loading) return;
-    if (!user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!user) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
     else if (user.mustChangePassword && pathname !== "/change-password") router.replace("/change-password");
     else if (roles && !roles.includes(user.role)) router.replace(user.homePath || "/");
   }, [loading, user, roles, router, pathname]);

@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleCheck, Download, TimerOff } from "lucide-react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { notFound, useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { HoldTimer } from "@/components/checkout/HoldTimer";
 import { StripePayment } from "@/components/checkout/StripePayment";
@@ -285,6 +285,8 @@ function Checkout() {
 }
 
 export default function CheckoutPage() {
+  const { type } = useParams<{ type: string }>();
+  if (type !== "flight" && type !== "hotel") notFound();
   return (
     <RequireAuth roles={["user"]}>
       <Container className="py-12">

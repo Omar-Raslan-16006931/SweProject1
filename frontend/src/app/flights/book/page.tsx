@@ -8,7 +8,7 @@ import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { RouteHeader } from "@/components/flights/RouteHeader";
 import { Container } from "@/components/layout/Container";
 import { RequireAuth } from "@/components/layout/RequireAuth";
-import { Alert, Button, ErrorState, Field, Input, Spinner } from "@/components/ui";
+import { Alert, Button, ButtonLink, EmptyState, ErrorState, Field, Input, Spinner } from "@/components/ui";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { readCounts, type CabinClass, type FlightDetails } from "@/lib/flights";
@@ -132,7 +132,7 @@ function BookFlight() {
     }
   };
 
-  if (!outId || !outCabin) return <ErrorState message="Pick a flight first" />;
+  if (!outId || !outCabin) return <EmptyState title="Pick a flight first" message="Search for flights and choose a cabin to continue" action={<ButtonLink href="/flights">Search flights</ButtonLink>} />;
   if (loading) return <Spinner className="py-32" />;
   if (error || !outbound) return <ErrorState message={error ?? "Flight not found"} />;
 

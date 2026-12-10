@@ -233,6 +233,24 @@ Prompt:
 How the output was used:
 The AI assisted in creating the files listed in the task file (frontend/src/components/reviews/Stars.tsx, frontend/src/app/hotels/[id]/reviews/page.tsx, frontend/src/app/hotel-bookings/[id]/review/page.tsx) with the provided code, documented this entry, and guided the student through the Git workflow. The changes will be committed on feature/frontend-reviews and submitted through a pull request into develop for the team leader to review and test. No credentials were shared with the AI.
 ================================================
+Date: 2026-12-09
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: HTL-11, HTL-12, HTL-14, HTL-15, HTL-16, HTL-17, HTL-18, GEN-06
+
+Prompt:
+"Yes" (to the plan: mandatory frontend first, starting with hotels), after "test every single edge case possible"
+for the flight flow.
+
+How the output was used:
+The AI built /hotels (city and date search, guests and rooms, price and rating filters, sorting) and /hotels/[id]
+(photos, amenities, check-in/out times, cancellation policy, rooms free for the stay, several rooms per booking with
+adults and children ages per room, then the 10-minute hold handed to the shared checkout page). It tested the pages in
+the team leader's browser against the real backend and database (search, details, 2-room hold of $600 for 3 nights)
+and checked 15 hotel edge cases through the API (over occupancy, room already held, same room twice, zero nights,
+past dates, unknown hotel or room, paying before accepting policies). No credentials were shared.
+================================================
+=======
 ================================================
 Date: 2026-12-10
 Student: Yehia Atallah
@@ -245,3 +263,5 @@ Prompt:
 How the output was used:
 Reviewed and integrated the generated Next.js components into frontend/src/app/blog/page.tsx and frontend/src/app/blog/[id]/page.tsx on the feature/frontend-blog branch, verified imports against the shared frontend foundation, and opened a pull request into develop. No credentials were shared with the AI.
 ================================================
+
+=========================================

@@ -265,3 +265,18 @@ Reviewed and integrated the generated Next.js components into frontend/src/app/b
 ================================================
 
 =========================================
+==================================================
+[M2] Moderator dashboards (airline + hotel)
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Build the airline and hotel moderator dashboards in the
+same calm design: airline = list my flights, create flight with cabins,
+edit/add cabins, cancel flight, bookings + seats left, passenger CSV.
+Hotel = reservations with filters, rooms CRUD with bookable date ranges
+and blocked nights, hotel details + photos, check-in/out + refund tiers."
+Files: frontend/src/app/moderator/airline/page.tsx,
+       frontend/src/app/moderator/airline/flights/[id]/page.tsx,
+       frontend/src/app/moderator/hotel/page.tsx,
+       frontend/src/components/moderator/CabinFields.tsx,
+       frontend/src/components/moderator/hotel/*.tsx
+Reviewed and tested by Omar. Backend still validates and authorizes everything.
+==================================================

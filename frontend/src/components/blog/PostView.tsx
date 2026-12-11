@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Heart, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Heart, Map as MapIcon, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -37,6 +37,7 @@ export interface Post {
   likeCount: number;
   commentCount: number;
   likedByMe: boolean;
+  itinerary?: { id: string; title: string; countries: string[]; dayCount: number; startDate: string; visible: boolean } | null;
   comments: Paginated<Comment>;
 }
 
@@ -185,6 +186,17 @@ export function PostView({ id, initial }: { id: string; initial: Post | null }) 
         )}
 
         <div className="mt-8 text-[16px] leading-[1.75] wrap-anywhere whitespace-pre-line text-ink">{post.body}</div>
+
+        {post.itinerary && (
+          <Link href={post.itinerary.visible ? `/itineraries/public/${post.itinerary.id}` : `/itineraries/${post.itinerary.id}`} className="mt-8 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 transition-colors hover:bg-raised/40">
+            <MapIcon size={20} strokeWidth={1.5} className="text-brand-600" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted">Itinerary from this trip{post.itinerary.visible ? "" : " · only you can see it (private or hidden)"}</span>
+              <span className="block text-[15px] font-medium wrap-anywhere">{post.itinerary.title}</span>
+              <span className="block text-xs text-ink-2">{post.itinerary.countries.join(" · ")} · {post.itinerary.dayCount} days</span>
+            </span>
+          </Link>
+        )}
 
         {post.tags.length > 0 && (
           <div className="mt-8 flex flex-wrap gap-1.5">

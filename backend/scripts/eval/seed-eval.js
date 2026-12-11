@@ -83,15 +83,24 @@ async function bookHotel(c, hotelId, roomId, checkIn, checkOut, adults = 2) {
   const anon = new C.Client(API, 'guest');
   const airports = await anon.get('/airports');
   const cities = await anon.get('/cities');
+  // The Seed List uses Luxor (city "luxor", airport "LXR"), but the official reference datasets do not contain them.
+  // We add exactly those two records (real-world data, same id format as the datasets) only if they are missing,
+  // marked with source "seed-list" so they can be told apart from the official rows. Nothing else is invented.
+  if (LUXOR_CITY === 'luxor' && !cities.some((c) => c._id === 'luxor')) {
+    await db.collection('cities').updateOne({ _id: 'luxor' }, { $setOnInsert: { name: 'Luxor', countryCode: 'EG', source: 'seed-list' } }, { upsert: true });
+    cities.push({ _id: 'luxor', name: 'Luxor', countryCode: 'EG' });
+    notes.push('Added city "luxor" (Luxor, EG): required by the Seed List, missing from the official Cities dataset');
+  }
+  if (LUXOR_AIRPORT === 'LXR' && !airports.some((a) => a._id === 'LXR')) {
+    await db.collection('airports').updateOne({ _id: 'LXR' }, { $setOnInsert: { name: 'Luxor International Airport', cityId: 'luxor', countryCode: 'EG', timeZone: 'Africa/Cairo', source: 'seed-list' } }, { upsert: true });
+    airports.push({ _id: 'LXR', cityId: 'luxor' });
+    notes.push('Added airport "LXR" (Luxor International Airport, Africa/Cairo): required by the Seed List, missing from the official Airports dataset');
+  }
   const need = ['CAI', 'DXB', 'LHR', 'CDG', 'RUH', 'HND', 'FRA', 'JFK', LUXOR_AIRPORT];
   const missingAirports = need.filter((x) => !airports.some((a) => a._id === x));
   const missingCity = cities.some((c) => c._id === LUXOR_CITY) ? [] : [LUXOR_CITY];
   if (missingAirports.length || missingCity.length) {
-    throw new Error(
-      `Not in the official reference data: airports [${missingAirports.join(', ')}] cities [${missingCity.join(', ')}]. ` +
-        'Import the official datasets first (npm run seed). If the official datasets have no Luxor, run with ' +
-        '--luxor-city <official city id> --luxor-airport <its IATA code> after the TA confirms which city to use.',
-    );
+    throw new Error(`Not in the reference data: airports [${missingAirports.join(', ')}] cities [${missingCity.join(', ')}]. Run npm run seed first.`);
   }
   const luxorName = cities.find((c) => c._id === LUXOR_CITY).name;
   const luxorCountry = cities.find((c) => c._id === LUXOR_CITY).countryCode;

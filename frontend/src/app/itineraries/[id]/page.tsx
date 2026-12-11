@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ActivityForm, BudgetForm, DayForm, TransportForm } from "@/components/itineraries/ItemForms";
 import { EditTrip } from "@/components/itineraries/EditTrip";
+import { LinkBookingForm } from "@/components/itineraries/LinkBooking";
 import { Container } from "@/components/layout/Container";
 import { RequireAuth } from "@/components/layout/RequireAuth";
 import { FadeIn } from "@/components/motion";
@@ -24,6 +25,7 @@ type Editing =
   | { kind: "budget"; day: Day; budget: Budget | null }
   | { kind: "transport"; cost: TransportCost | null }
   | { kind: "trip" }
+  | { kind: "link"; day: Day }
   | null;
 
 type Deleting = { label: string; message: string; path: string } | null;
@@ -229,9 +231,23 @@ function ItineraryDetail() {
                     </ul>
                   )}
 
+                  {(d.bookings ?? []).length > 0 && (
+                    <ul className="grid gap-1 border-b border-line py-3 text-sm">
+                      {d.bookings!.map((b) => (
+                        <li key={b.id} className="flex items-center gap-3">
+                          {b.type === "hotel" ? <BedDouble size={14} strokeWidth={1.5} className="text-muted" /> : <Plane size={14} strokeWidth={1.5} className="text-muted" />}
+                          <span className="min-w-0 flex-1 text-ink-2 wrap-anywhere">{b.label}{b.reference ? ` · ${b.reference}` : ""}{!b.counts && <span className="ml-1 text-danger">({b.status}, not counted)</span>}</span>
+                          <span className="font-mono text-xs tabular-nums">{formatMoney(b.amount, b.currency)}</span>
+                          <button className={iconBtn} aria-label={`Unlink ${b.label}`} onClick={() => setDeleting({ label: "Link", message: "The booking stays as it is; it is only removed from this day and its budget", path: `/itineraries/${id}/days/${d.id}/bookings/${b.bookingId}` })}><Trash2 size={14} strokeWidth={1.5} /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 [&>button]:print:hidden">
                     <button onClick={() => setEditing({ kind: "activity", day: d, activity: null })} className="flex cursor-pointer items-center gap-1 text-sm text-brand-700 hover:underline"><Plus size={14} strokeWidth={1.5} />Activity</button>
                     <button onClick={() => setEditing({ kind: "budget", day: d, budget: null })} className="flex cursor-pointer items-center gap-1 text-sm text-brand-700 hover:underline"><Plus size={14} strokeWidth={1.5} />Budget</button>
+                    <button onClick={() => setEditing({ kind: "link", day: d })} className="flex cursor-pointer items-center gap-1 text-sm text-brand-700 hover:underline"><Plus size={14} strokeWidth={1.5} />Booking</button>
                     {dayTotal(d.id) !== undefined && (
                       <span className="ml-auto text-sm text-ink-2">Day total <span className="font-mono text-ink tabular-nums">{formatMoney(dayTotal(d.id), budget?.currency)}</span></span>
                     )}
@@ -317,6 +333,10 @@ function ItineraryDetail() {
       </div>
 
       {/* Forms are keyed so they reset for every open */}
+      {editing?.kind === "link" && (
+        <LinkBookingForm itineraryId={id} dayLabel={`day ${editing.day.dayNumber}`} onClose={() => setEditing(null)}
+          onSubmit={submitWith((b) => api.post<Itinerary>(`/itineraries/${id}/days/${editing.day.id}/bookings`, b), "Booking linked")} />
+      )}
       {editing?.kind === "trip" && <EditTrip open itinerary={it} onClose={() => setEditing(null)} onSubmit={submitWith((b) => api.patch<Itinerary>(`/itineraries/${id}`, b), "Trip details saved")} />}
       {editing?.kind === "day" && (
         <DayForm open day={editing.day} cities={cities ?? []} dayCount={it.days.length} onClose={() => setEditing(null)}

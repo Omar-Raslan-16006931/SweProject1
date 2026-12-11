@@ -3,7 +3,9 @@
 import { ImagePlus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { Alert, Button, Field, Input, Textarea, useToast } from "@/components/ui";
+import { Alert, Button, Field, Input, Select, Textarea, useToast } from "@/components/ui";
+import type { Paginated } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { api, ApiError, errorMessage } from "@/lib/api";
 
 export interface EditablePost {
@@ -13,6 +15,7 @@ export interface EditablePost {
   tags: string[];
   status: "Draft" | "Published";
   images: { id: string; url: string }[];
+  itinerary?: { id: string; title: string } | null;
 }
 
 const MAX_IMAGES = 5;
@@ -30,6 +33,9 @@ export function PostEditor({ post }: { post?: EditablePost }) {
   const [body, setBody] = useState(post?.body ?? "");
   const [tags, setTags] = useState(post?.tags.join(", ") ?? "");
   const [images, setImages] = useState(post?.images ?? []);
+  const [itineraryId, setItineraryId] = useState(post?.itinerary?.id ?? "");
+  const { data: mine } = useApi<Paginated<{ id: string; title: string; visibility: string; dayCount: number }>>("/itineraries", { page: 1 });
+  const publicTrips = (mine?.items ?? []).filter((i) => i.visibility === "Public");
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +75,7 @@ export function PostEditor({ post }: { post?: EditablePost }) {
     if (Object.keys(next).length) return;
     setSaving(status);
     try {
-      const payload = { title: title.trim(), body: body.trim(), tags: tagList, status };
+      const payload = { title: title.trim(), body: body.trim(), tags: tagList, status, itineraryId: itineraryId || null };
       const saved = post ? await api.patch<{ id: string }>(`/posts/${post.id}`, payload) : await api.post<{ id: string }>("/posts", payload);
       if (files.length) {
         const fd = new FormData();
@@ -100,6 +106,14 @@ export function PostEditor({ post }: { post?: EditablePost }) {
       </Field>
       <Field label="Tags" error={errors.tags} hint="Up to 5, separated by commas">
         <Input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="egypt, history" invalid={!!errors.tags} />
+      </Field>
+
+      <Field label="Attach an itinerary" hint={publicTrips.length ? "Optional. Readers can open it and copy it" : "Optional. Make one of your itineraries public to attach it"}>
+        <Select value={itineraryId} onChange={(e) => setItineraryId(e.target.value)}>
+          <option value="">None</option>
+          {post?.itinerary && !publicTrips.some((t) => t.id === post.itinerary!.id) && <option value={post.itinerary.id}>{post.itinerary.title}</option>}
+          {publicTrips.map((t) => <option key={t.id} value={t.id}>{t.title} · {t.dayCount} days</option>)}
+        </Select>
       </Field>
 
       <div>

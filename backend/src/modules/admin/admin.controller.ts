@@ -3,7 +3,7 @@ import { ApiCookieAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger'
 import { AdminService } from './admin.service';
 import {
   AccountsQueryDto, AdminBookingsQueryDto, AuditQueryDto, ContentVisibilityDto, CreateModeratorDto, ProvidersQueryDto,
-  ReportsQueryDto, ResolveReportDto,
+  ReportsQueryDto, ResolveReportDto, AnalyticsQueryDto,
 } from './dto/admin.dto';
 import { TemporaryPasswordDto } from '../auth/dto/auth.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -101,6 +101,12 @@ export class AdminController {
   @ApiOperation({ summary: 'Read-only list of all flight and hotel bookings; filter by type, status, date range (ACC-17)' })
   bookings(@Query() q: AdminBookingsQueryDto) {
     return this.service.bookings(q);
+  }
+
+  @Get('analytics')
+  @ApiOperation({ summary: 'Bookings and revenue per airline and per hotel over a period (BON-01, bonus)' })
+  analytics(@Query() q: AnalyticsQueryDto) {
+    return this.service.analytics(q);
   }
 
   @Get('reports')

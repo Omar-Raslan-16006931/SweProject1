@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Accounts } from "@/components/admin/Accounts";
+import { Analytics } from "@/components/admin/Analytics";
 import { AuditLog } from "@/components/admin/AuditLog";
 import { Bookings } from "@/components/admin/Bookings";
 import { Overview } from "@/components/admin/Overview";
@@ -12,7 +13,7 @@ import { RequireAuth } from "@/components/layout/RequireAuth";
 import { FadeIn } from "@/components/motion";
 import { PageHeader, Tabs } from "@/components/ui";
 
-type Tab = "overview" | "accounts" | "providers" | "bookings" | "reports" | "audit";
+type Tab = "overview" | "analytics" | "accounts" | "providers" | "bookings" | "reports" | "audit";
 
 /** Admin console: accounts, airlines and hotels, bookings, moderation and the audit log. */
 export default function AdminPage() {
@@ -27,6 +28,7 @@ export default function AdminPage() {
             onChange={setTab}
             options={[
               { value: "overview", label: "Overview" },
+              { value: "analytics", label: "Analytics" },
               { value: "accounts", label: "Accounts" },
               { value: "providers", label: "Airlines and hotels" },
               { value: "bookings", label: "Bookings" },
@@ -37,6 +39,7 @@ export default function AdminPage() {
         </div>
         <FadeIn key={tab}>
           {tab === "overview" && <Overview />}
+          {tab === "analytics" && <Analytics />}
           {tab === "accounts" && <Accounts />}
           {tab === "providers" && <Providers />}
           {tab === "bookings" && <Bookings />}

@@ -37,6 +37,15 @@ export class BudgetEntry {
 const BudgetEntrySchema = SchemaFactory.createForClass(BudgetEntry);
 
 /** Itinerary Day (ITN-05). Number and date are derived from position and the itinerary start date. */
+/** ITN-27 (bonus): a Confirmed booking of the owner linked to a day; its price feeds the budget. */
+@Schema({ timestamps: { createdAt: 'linkedAt', updatedAt: false } })
+export class LinkedBooking {
+  _id: Types.ObjectId;
+  @Prop({ required: true, enum: ['flight', 'hotel'] }) type: 'flight' | 'hotel';
+  @Prop({ type: SchemaTypes.ObjectId, required: true }) booking: Types.ObjectId;
+}
+const LinkedBookingSchema = SchemaFactory.createForClass(LinkedBooking);
+
 @Schema()
 export class ItineraryDay {
   _id: Types.ObjectId;
@@ -44,6 +53,7 @@ export class ItineraryDay {
   @Prop({ default: '', maxlength: 2000 }) notes: string;
   @Prop({ type: [ActivitySchema], default: [] }) activities: Activity[];
   @Prop({ type: [BudgetEntrySchema], default: [] }) budgets: BudgetEntry[];
+  @Prop({ type: [LinkedBookingSchema], default: [] }) bookings: LinkedBooking[];
 }
 const ItineraryDaySchema = SchemaFactory.createForClass(ItineraryDay);
 

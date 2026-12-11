@@ -1,7 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service';
-import { CreateReviewDto, UpdateReviewDto } from './reviews.dto';
+import { CreateReviewDto, ReplyReviewDto, UpdateReviewDto } from './reviews.dto';
 import { OptionalAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/enums';
@@ -36,6 +36,22 @@ export class ReviewsController {
   @ApiOperation({ summary: 'Delete my review; hotel average recalculated (HTL-23)' })
   remove(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.service.remove(id, user);
+  }
+
+  @Put('reviews/:id/reply')
+  @Roles(Role.HOTEL_MODERATOR)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: "Reply to a review of my hotel; replying again replaces the reply (HTL-26, bonus)" })
+  reply(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: ReplyReviewDto, @CurrentUser() user: AuthUser) {
+    return this.service.reply(id, dto, user);
+  }
+
+  @Delete('reviews/:id/reply')
+  @Roles(Role.HOTEL_MODERATOR)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'Remove my reply from a review of my hotel (HTL-26, bonus)' })
+  removeReply(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.service.removeReply(id, user);
   }
 
   @OptionalAuth()

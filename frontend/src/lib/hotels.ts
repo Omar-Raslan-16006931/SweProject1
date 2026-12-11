@@ -17,7 +17,7 @@ export interface HotelResult {
   photo: string | null;
   averageRating: number | null;
   ratingsCount: number;
-  /** Cheapest qualifying room, per night, USD. */
+  /** Cheapest qualifying room, per night, in the platform currency. */
   pricePerNight: number;
   freeRooms: number;
   nights: number;

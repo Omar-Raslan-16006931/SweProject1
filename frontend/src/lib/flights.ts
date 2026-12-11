@@ -62,8 +62,7 @@ export interface PassengerCounts {
   infants: number;
 }
 
-/** Platform currency: all bookings are priced and paid in USD (PAY-04). */
-export const PLATFORM_CURRENCY = "USD";
+export { PLATFORM_CURRENCY } from "./format";
 
 /** "08:40" from "2026-12-12T08:40" without any timezone conversion (times are already local to the airport). */
 export function clock(localIso: string) {

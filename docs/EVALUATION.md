@@ -22,6 +22,13 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 6. Open `backend/scripts/eval/out/eval-handout.md`: every account with its password and every seeded row
    with its id. Print it or keep it open; tick the "Ready?" column.
 
+7. Optional: `npm run eval:check-bonus` runs 35 API checks of the bonus features against this data and undoes
+   every change it makes (tested locally: 35/35).
+
+> Tested end to end on a local MongoDB on 2026-12-11: seed, reset and reapply all pass, and the backend suites
+> pass 203/203 and 292/292. Without `stripe listen` each payment waits 20 s, so the seed takes about 8 minutes;
+> with `stripe listen` running it is much faster.
+
 > **Luxor:** the Seed List uses Luxor (CAI -> LXR, a Luxor hotel, Luxor itinerary days), but the official
 > reference datasets have no Luxor city and no LXR airport. If they are missing, the seed adds exactly two
 > records, city `luxor` (EG) and airport `LXR` (Africa/Cairo), both marked `source: "seed-list"`, and prints a

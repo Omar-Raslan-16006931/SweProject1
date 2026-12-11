@@ -246,22 +246,6 @@ the team leader's browser against the real backend and database (search, details
 and checked 15 hotel edge cases through the API (over occupancy, room already held, same room twice, zero nights,
 past dates, unknown hotel or room, paying before accepting policies). No credentials were shared.
 ================================================
-Date: 2026-12-09
-Student: Omar Raslan (team leader)
-Tool: Claude (Anthropic)
-Related Requirement: FLT-25, FLT-26, HTL-20, HTL-21, PAY-03
-
-Prompt:
-"Yes" (to the plan: mandatory frontend first; after hotels, My bookings and cancellations).
-
-How the output was used:
-The AI built /bookings (flights and hotels, grouped upcoming / past / cancelled with counts, hold timer and pay link
-for unpaid holds) and /bookings/[type]/[id] (trip or stay details, passengers or rooms, payment and refund status,
-e-ticket download, review link for completed stays, and cancellation that first shows the refund amount from the
-provider's tiers via the cancellation-preview endpoint). Tested in the team leader's browser against the real backend
-(list counts, expired bookings, details). No credentials were shared.
-================================================
-=======
 =======
 ================================================
 Date: 2026-12-10
@@ -277,7 +261,25 @@ Reviewed and integrated the generated Next.js components into frontend/src/app/b
 ================================================
 
 =========================================
-<<<<<<< HEAD
+
+================================================
+Date: 2026-12-09
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: FLT-25, FLT-26, HTL-20, HTL-21, PAY-03
+
+Prompt:
+"Yes" (to the plan: mandatory frontend first; after hotels, My bookings and cancellations).
+
+How the output was used:
+The AI built /bookings (flights and hotels, grouped upcoming / past / cancelled with counts, hold timer and pay link
+for unpaid holds) and /bookings/[type]/[id] (trip or stay details, passengers or rooms, payment and refund status,
+e-ticket download, review link for completed stays, and cancellation that first shows the refund amount from the
+provider's tiers via the cancellation-preview endpoint). Tested in the team leader's browser against the real backend
+(list counts, expired bookings, details). No credentials were shared.
+================================================
+
+=========================================
 [M2] Moderator dashboards (airline + hotel)
 Tool: Claude (Anthropic), assisted Omar Raslan
 Prompt summary: "Build the airline and hotel moderator dashboards in the
@@ -327,5 +329,3 @@ Added: itinerary PDF export (print layout), airline profile/policies, edit fligh
 review edit/delete, author pages, attraction suggestions.
 Reviewed by Omar.
 ==================================================
-=======
->>>>>>> origin/develop

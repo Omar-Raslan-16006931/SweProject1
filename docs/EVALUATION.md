@@ -33,6 +33,16 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 > pass 203/203 and 292/292. Without `stripe listen` each payment waits 20 s, so the seed takes about 8 minutes;
 > with `stripe listen` running it is much faster.
 
+9. Optional: `npx playwright test -c playwright.real.config.ts e2e-real/payment.spec.ts` in `frontend/` pays for a
+   flight with Stripe's test card in the real UI and cancels it for a refund (needs `stripe listen`). It adds a
+   booking for X1, so run `eval:reset` afterwards.
+
+> **If a payment stays on "Confirming your booking":** Stripe test mode sometimes delivers the webhook a few
+> minutes late (seen once: 3 minutes). Press **Check again**; the booking confirms when the webhook arrives. To
+> push it, run `stripe events list --limit 3` and `stripe events resend <evt_id>`. If `stripe listen` shows
+> `[400]` for every webhook, `STRIPE_WEBHOOK_SECRET` in `backend\.env` does not match the secret `stripe listen`
+> prints: copy it in (`stripe listen --print-secret`) and restart the backend.
+
 > **Luxor:** the Seed List uses Luxor (CAI -> LXR, a Luxor hotel, Luxor itinerary days), but the official
 > reference datasets have no Luxor city and no LXR airport. If they are missing, the seed adds exactly two
 > records, city `luxor` (EG) and airport `LXR` (Africa/Cairo), both marked `source: "seed-list"`, and prints a

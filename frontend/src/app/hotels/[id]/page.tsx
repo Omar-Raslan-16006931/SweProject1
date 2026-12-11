@@ -152,10 +152,10 @@ function HotelDetails() {
       <section className="mt-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-lg font-medium">Rooms</h2>
-          <div className="flex items-center gap-2">
-            <Input type="date" aria-label="Check-in" className="w-40" min={isoDay()} value={checkIn} onChange={(e) => changeDates(e.target.value, checkOut)} />
+          <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:w-auto">
+            <Input type="date" aria-label="Check-in" className="sm:w-40" min={isoDay()} value={checkIn} onChange={(e) => changeDates(e.target.value, checkOut)} />
             <span className="shrink-0 text-muted">to</span>
-            <Input type="date" aria-label="Check-out" className="w-40" min={checkIn || isoDay(1)} value={checkOut} onChange={(e) => changeDates(checkIn, e.target.value)} />
+            <Input type="date" aria-label="Check-out" className="sm:w-40" min={checkIn || isoDay(1)} value={checkOut} onChange={(e) => changeDates(checkIn, e.target.value)} />
           </div>
         </div>
 

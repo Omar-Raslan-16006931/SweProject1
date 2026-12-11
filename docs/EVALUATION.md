@@ -23,9 +23,10 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
    with its id. Print it or keep it open; tick the "Ready?" column.
 
 > **Luxor:** the Seed List uses Luxor (CAI -> LXR, a Luxor hotel, Luxor itinerary days), but the official
-> reference datasets have no Luxor city and no LXR airport. The seed refuses to invent them. Once the TA
-> says which official city to use instead, run with `--luxor-city <id> --luxor-airport <IATA>`
-> (for example `--luxor-city dubai --luxor-airport DXB`).
+> reference datasets have no Luxor city and no LXR airport. If they are missing, the seed adds exactly two
+> records, city `luxor` (EG) and airport `LXR` (Africa/Cairo), both marked `source: "seed-list"`, and prints a
+> note. Nothing else is invented. Say this to the evaluator if Luxor comes up. To use another official city
+> instead, run with `--luxor-city <id> --luxor-airport <IATA>`.
 
 ## Right before the slot (holds, locks and sessions expire)
 
@@ -40,8 +41,15 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 
 ## What to tell the evaluator at the start
 
-- **Bonus claimed:** itinerary PDF export ("PDF" button on an itinerary, print layout).
-  Not claimed: email, booking changes / seat selection, review replies, attaching bookings or itineraries, favourites, admin analytics, deployment.
+- **Bonus claimed (code only, no outside services):**
+  - Itinerary PDF export: "PDF" button on an itinerary, print layout.
+  - HTL-26 review replies: hotel moderator > Reviews tab > Reply. The reply shows on the hotel's public reviews page.
+  - BLG-13 itinerary on a post: when writing a post, "Attach an itinerary" (my public ones). The post shows a trip card.
+  - BON-02 favourites: "Save" on a hotel page or someone else's public itinerary, then the Favourites page in the menu.
+  - BON-01 admin analytics: admin > Analytics tab, bookings / seats / room nights / revenue / refunds per airline and hotel over a period.
+  - ITN-27 bookings on itinerary days: "+ Booking" on a day links a Confirmed flight or stay. Hotels count as accommodation,
+    flights as intercity transport in the budget. Cancelled bookings stop counting.
+  - Not claimed: email features, booking changes / seat selection, deployment.
 - **EMPTY search:** CAI -> JFK on any date.
 - **F7 time zones:** the handout lists F7's local times and their UTC values.
 - **FXF (FX failure):** set `FXRATES_API_URL=http://127.0.0.1:9` in `backend/.env` and restart the backend; the

@@ -104,7 +104,8 @@ async function bookHotel(c, hotelId, roomId, checkIn, checkOut, adults = 2) {
   }
   const luxorName = cities.find((c) => c._id === LUXOR_CITY).name;
   const luxorCountry = cities.find((c) => c._id === LUXOR_CITY).countryCode;
-  row('REF', `${airports.length} airports, ${cities.length} cities from the official datasets`);
+  const added = notes.length; // luxor / LXR added above only when the official data lacks them
+  row('REF', `${airports.length} airports, ${cities.length} cities${added ? ` (official datasets + Luxor / LXR from the Seed List, see Notes)` : ' from the official datasets'}`);
   if (!(await db.collection('currencies').findOne({ _id: 'EGP' }))) throw new Error('EGP is not a supported currency in the reference data');
   row('CFG', 'platform currency EGP (PLATFORM_CURRENCY), Stripe keys in backend/.env');
 
@@ -459,5 +460,5 @@ async function bookHotel(c, hotelId, roomId, checkIn, checkOut, adults = 2) {
 function handout() {
   const acc = Object.entries(ids.accounts).map(([k, a]) => `| ${k} | ${a.role} | ${a.email} | ${a.password} |`).join('\n');
   const rows = Object.entries(ids.rows).map(([k, v]) => `| ${k} | ${String(v).replace(/\|/g, '/')} | [ ] |`).join('\n');
-  return `# Evaluation data (D = ${D})\n\nSeeded ${new Date().toISOString()}.\n\n## Accounts\n\n| Seed ID | Role | Email | Password |\n|---|---|---|---|\n${acc}\n\nU3 is suspended. U4 gets locked by \`npm run eval:reapply\` right before the slot. M1-M5 already changed their temporary password.\n\n## Seed List\n\n| Seed ID | What was created | Ready? |\n|---|---|---|\n${rows}\n${notes.length ? `\n## Notes\n\n- ${notes.join('\n- ')}\n` : ''}`;
+  return `# Evaluation data (D = ${D})\n\nSeeded ${new Date().toISOString()}.\n\n## Accounts\n\n| Seed ID | Role | Email | Password |\n|---|---|---|---|\n${acc}\n\nU3 is suspended. U4 gets locked by \`npm run eval:reapply\` right before the slot. M1-M6 already changed their temporary password.\n\n## Seed List\n\n| Seed ID | What was created | Ready? |\n|---|---|---|\n${rows}\n${notes.length ? `\n## Notes\n\n- ${notes.join('\n- ')}\n` : ''}`;
 }

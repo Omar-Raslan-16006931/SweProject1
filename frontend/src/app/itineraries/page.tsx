@@ -1,13 +1,13 @@
 "use client";
 
-import { CalendarDays, Lock, Plus, Globe } from "lucide-react";
+import { CalendarDays, Compass, Lock, Plus, Globe } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Container } from "@/components/layout/Container";
 import { RequireAuth } from "@/components/layout/RequireAuth";
 import { Stagger } from "@/components/motion";
-import { Alert, Button, Card, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Pagination, Select, Spinner } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Pagination, Select, Spinner } from "@/components/ui";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
@@ -111,7 +111,7 @@ function MyItineraries() {
       <PageHeader
         title="My itineraries"
         subtitle="Plan each trip day by day, with activities and a budget"
-        action={<Button icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setCreating(true)}>New itinerary</Button>}
+        action={<div className="flex gap-2"><ButtonLink href="/itineraries/explore" variant="secondary" icon={<Compass size={16} strokeWidth={1.5} />}>Explore</ButtonLink><Button icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setCreating(true)}>New itinerary</Button></div>}
       />
 
       {loading && !data ? (
@@ -157,7 +157,7 @@ function MyItineraries() {
 
 export default function ItinerariesPage() {
   return (
-    <RequireAuth>
+    <RequireAuth roles={["user"]}>
       <Container className="py-12">
         <MyItineraries />
       </Container>

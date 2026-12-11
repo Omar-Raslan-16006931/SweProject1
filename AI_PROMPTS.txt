@@ -299,3 +299,15 @@ Reviewed and tested by Omar. Backend still validates and authorizes everything.
 
 =========================================
 ===========================================
+==================================================
+[M2] Admin console, itinerary editing, public itineraries, blog writing, role-aware nav
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Finish every mandatory M2 page: admin (overview, accounts,
+moderators, airlines/hotels, bookings, reports moderation, audit log);
+itinerary editing (trip, days, reorder, activities + photos, budgets,
+intercity transport, book hotels/flights per city); explore + copy public
+itineraries; blog write/edit/drafts/my posts, comment edit/delete,
+report content; navbar links per role. Profile and notifications pages
+taken from the backup of the teammates' task files."
+Reviewed and tested by Omar. Backend still validates and authorizes everything.
+==================================================

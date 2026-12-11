@@ -12,6 +12,7 @@ import { Card, EmptyState, ErrorState, Pagination, Spinner } from "@/components/
 import { formatDate } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+import { ReportButton } from "@/components/blog/ReportButton";
 
 interface Review {
   id: string;
@@ -71,7 +72,10 @@ export default function HotelReviewsPage() {
                         <span className="text-xs text-muted">{formatDate(r.createdAt)}</span>
                       </div>
                       {r.text && <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line text-ink">{r.text}</p>}
-                      <p className="mt-3 text-sm text-ink-2">{r.author.name ?? "Guest"}</p>
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <p className="text-sm text-ink-2">{r.author.name ?? "Guest"}</p>
+                        <ReportButton targetType="review" targetId={r.id} ownerId={r.author.id} />
+                      </div>
                     </Card>
                   ))}
                 </Stagger>

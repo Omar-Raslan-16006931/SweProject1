@@ -1,11 +1,12 @@
 "use client";
 
-import { Heart, MessageCircle, Search } from "lucide-react";
+import { Heart, MessageCircle, PenLine, Search } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Container } from "@/components/layout/Container";
 import { Stagger } from "@/components/motion";
-import { Card, EmptyState, ErrorState, Input, PageHeader, Pagination, Spinner } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ErrorState, Input, PageHeader, Pagination, Spinner } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -30,7 +31,15 @@ export default function BlogPage() {
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("");
-  const { data, loading, error, reload } = useApi<Paginated<PostSummary>>("/posts", { page, q, tag });
+  const { data, loading, error, reload } = useApi<Paginated<PostSummary>>("/posts", { page, q: q || undefined, tag: tag || undefined });
+  const { user } = useAuth();
+
+  // Tag links on posts open /blog?tag=x
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tag");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the URL once on mount
+    if (t) setTag(t);
+  }, []);
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -48,7 +57,11 @@ export default function BlogPage() {
 
   return (
     <Container className="py-12">
-      <PageHeader title="Blog" subtitle="Stories and tips from travelers" />
+      <PageHeader
+        title="Blog"
+        subtitle="Stories and tips from travelers"
+        action={user?.role === "user" ? <div className="flex gap-2"><ButtonLink href="/blog/mine" variant="secondary">My posts</ButtonLink><ButtonLink href="/blog/new" icon={<PenLine {...icon} />}>Write</ButtonLink></div> : undefined}
+      />
 
       <form onSubmit={onSearch} className="relative mb-6 max-w-md">
         <Search size={16} strokeWidth={1.5} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />

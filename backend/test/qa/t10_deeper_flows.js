@@ -2,12 +2,12 @@ const { Client, check, setSection, dbc, D, L, u, ObjectId, newUser, pay, sendWeb
 const { mkFlight, ECO, BUS } = require('./t3_flights');
 const { adult } = require('./t4_fbook');
 
-module.exports = async function round2(ctx) {
+module.exports = async function deeperFlows(ctx) {
   const admin = ctx.admin; const mod = ctx.airMod; const hm = ctx.hotelMod; const g = new Client(); const db = await dbc();
   let r;
 
-  setSection('R2 — accounts');
-  const x = await newUser('Round Two');
+  setSection('Accounts');
+  const x = await newUser('Deeper Flows');
   r = await x.patch('/users/me', { phone: '' });
   check('ACC-09', 'phone can be cleared or empty string rejected cleanly (no 500)', r.status === 200 || r.status === 400, r.status);
   r = await x.patch('/users/me', { name: '   ' });
@@ -31,7 +31,7 @@ module.exports = async function round2(ctx) {
   r = await admin.get('/admin/accounts?q=%20%20');
   check('ACC-14', 'blank search returns everything (no crash)', r.status === 200 && r.data.total > 0, r.status);
 
-  setSection('R2 — flights');
+  setSection('Flights');
   r = await mkFlight(mod, { from: 'CAI', to: 'DXB', dep: L(50, '10:00'), arr: L(80, '10:00') });
   check('FLT-03 (dumb input)', 'a 30-day "flight" is rejected', r.status === 400, r.status);
   r = await mkFlight(mod, { from: 'CAI', to: 'RUH', dep: L(50, '10:00'), arr: L(50, '11:01') }); // 08:00Z -> 08:01Z
@@ -78,7 +78,7 @@ module.exports = async function round2(ctx) {
   r = await rtUser.post('/flight-bookings', { outboundFlightId: out.id, outboundCabinClass: 'Economy', passengers: [{ ...adult(), fullName: 'محمد علي' }] });
   check('FLT-19', 'Arabic names accepted', r.status === 200, r.data?.message);
 
-  setSection('R2 — payments');
+  setSection('Payments');
   const pu = await newUser('Pay edge');
   const hb = (await pu.post('/flight-bookings/hold', { outboundFlightId: out.id, outboundCabinClass: 'Economy', passengers: [adult()] })).data;
   r = await pu.post('/payments', { bookingType: 'hotel', bookingId: hb.id });
@@ -97,7 +97,7 @@ module.exports = async function round2(ctx) {
   r = await pu.post(`/payments/${pp.id}/retry`);
   check('PAY-01', 'retry after success refused', r.status === 409, r.status);
 
-  setSection('R2 — hotels');
+  setSection('Hotels');
   const R = ctx.R; const H = ctx.hotel.id;
   r = await hm.patch(`/hotels/${H}/rooms/${R['104'].id}`, { maxOccupancy: 0 });
   check('HTL-05', 'occupancy 0 rejected', r.status === 400, r.status);
@@ -117,7 +117,7 @@ module.exports = async function round2(ctx) {
   r = await g.get(`/hotels/${H}?checkIn=${D(5)}&checkOut=${D(2)}`);
   check('HTL-02', 'details with checkOut before checkIn -> 400', r.status === 400, r.status);
 
-  setSection('R2 — itineraries');
+  setSection('Itineraries');
   const iu = await newUser('Itn R2');
   r = await iu.post('/itineraries', { title: '    ', countries: ['EG'], startDate: D(20) });
   check('ITN-01', 'whitespace title rejected', r.status === 400, r.status);
@@ -141,7 +141,7 @@ module.exports = async function round2(ctx) {
   r = await iu.patch(`/itineraries/${it.id}`, { startDate: '2999-01-01' });
   check('ITN-01 (dumb input)', 'start date in 2999 rejected', r.status === 400, r.status);
 
-  setSection('R2 — blog & reports');
+  setSection('Blog & reports');
   const bu = await newUser('Blog R2'); const bv = await newUser('Blog R2 reader');
   r = await bu.post('/posts', { title: '   ', body: 'b' });
   check('BLG-01', 'whitespace title rejected', r.status === 400, r.status);
@@ -159,7 +159,7 @@ module.exports = async function round2(ctx) {
   r = await g.get('/posts?tag=' + 'x'.repeat(31));
   check('BLG-02', 'over-long tag filter rejected', r.status === 400, r.status);
 
-  setSection('R2 — admin');
+  setSection('Admin');
   r = await admin.get('/admin/airlines');
   check('ACC-13', 'admin provider list paginated', r.status === 200 && r.data.pageSize === 10, r.status);
   r = await admin.get('/admin/audit-logs?from=2026-13-01');

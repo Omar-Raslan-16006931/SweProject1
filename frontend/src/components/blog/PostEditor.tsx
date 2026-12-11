@@ -75,7 +75,8 @@ export function PostEditor({ post }: { post?: EditablePost }) {
     if (Object.keys(next).length) return;
     setSaving(status);
     try {
-      const payload = { title: title.trim(), body: body.trim(), tags: tagList, status, itineraryId: itineraryId || null };
+      // BLG-13: a new post only sends an itinerary when one is chosen; an edit sends null to detach it
+      const payload = { title: title.trim(), body: body.trim(), tags: tagList, status, ...(itineraryId ? { itineraryId } : post ? { itineraryId: null } : {}) };
       const saved = post ? await api.patch<{ id: string }>(`/posts/${post.id}`, payload) : await api.post<{ id: string }>("/posts", payload);
       if (files.length) {
         const fd = new FormData();

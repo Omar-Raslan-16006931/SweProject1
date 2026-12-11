@@ -37,7 +37,7 @@ Tool: Claude desktop app
 Related Requirement: ITN-18, HTL-23, HTL-24
 
 Prompt:
-"I uploaded my work package (exchange rates and hotel reviews) and started creating my branch and adding file based in steps given by the AI and also AI did final check after i finished my work to see if anything wrong or missing
+"I uploaded my work package (exchange rates and hotel reviews) then asked give me stp by step to create my branch and add files then test my work after i finish if something wrong or missing
 
 
 How the output was used:
@@ -56,6 +56,7 @@ I applied the patch (the 4 itineraries files) and registered ItinerariesModule i
 Date: 2026-11-08
 
 Tool: ChatGPT (OpenAI) and GitHub Copilot (VS Code)
+
 
 
 How I used the AI output:
@@ -140,3 +141,123 @@ kept on reschedule, room occupancy cannot drop below booked guests, a clear star
 and stable paging (no item repeated or skipped when sort values tie).
 The FXRatesAPI integration was also checked live. No credentials were shared with the AI.
 ================================================
+
+================================================
+Date: 2026-12-03
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: Milestone 2 - frontend foundation; ACC-01, ACC-04, ACC-05, ACC-06, ACC-07a, ACC-08, ACC-13, GEN-01
+
+Prompt:
+"I want a simple clean calm blue theme, modern UI, simple icons and Apple-level animations ... light mode only.
+Split the work across members, giving me most of it and the most important ones, and leave them very easy stuff."
+Follow-ups: "yes go" (build the frontend foundation first, on its own branch, show it before pushing);
+"design is ugly and like AI slop, make it cleaner, minimalist, better icons, better home page and sections",
+"use /unslop /animejs /find-animation-opportunities /ui-ux-pro-max" (design-review skills used by the AI).
+
+How the output was used:
+The AI created the Next.js 16 app in frontend/: the calm-blue light theme (Tailwind tokens, Inter font), the shared
+UI kit (buttons, cards, form fields, badges, modals, toasts, tabs, pagination, loading/empty/error states), Framer
+Motion spring presets and page transitions, the API client (cookie auth, automatic session refresh, backend error
+format), auth and currency contexts, the navbar with unread-notification badge, the home page and the login,
+register and change-password pages. After the team leader's review it redid the look: neutral surfaces with one blue
+accent, hairline borders instead of shadows, 16/18px line icons, a mono face for prices and times, and a home page
+with a coded boarding-pass preview (anime.js draws the route and ticks the 10-minute hold) plus feature, booking-steps
+and currency sections whose text only states what the backend already does.
+The AI also prepared six task files for the team members' pages (blog, profile, notifications, hotel reviews,
+currency switcher/footer/404, itineraries). It built and rendered each page against the real backend response
+shapes before writing the code into the task files; each member logs their own entry when applying their file. The backend is reached through a Next.js rewrite of /api/*. Reviewed by the
+team leader before merging. No credentials were shared with the AI.
+================================================
+
+================================================
+Date: 2026-12-04
+Student: Mohamed Sherif Ahmed
+Tool: GitHub Copilot (VS Code) + task file prepared in the team leader's Claude session
+Related Requirement: GEN-12, ACC-09, ITN-18
+
+Prompt:
+"Do everything in this file, step by step, in my local copy of the SweProject1 repo." (task file: Mohamed_Currency_Footer_404.md)
+
+How the output was used:
+The AI created the files listed in the task file (frontend/src/components/layout/CurrencySwitcher.tsx, frontend/src/components/layout/Footer.tsx, frontend/src/app/not-found.tsx) with the code from
+the task file, logged this entry, committed on feature/frontend-currency-footer and opened a pull request into develop for the team
+leader to review and test. No credentials were shared with the AI.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Saeed Mahmoud
+Tool: Claude (Anthropic) 
+Related Requirement: ITN-01, ITN-03, ITN-09, ITN-14, ITN-18, ITN-20
+
+Prompt:
+help me create those files 
+
+How the output was used:
+The AI created the files listed in the task file (frontend/src/app/itineraries/page.tsx, frontend/src/app/itineraries/[id]/page.tsx) with the code from
+the task file, logged this entry, committed on feature/frontend-itineraries and opened a pull request into develop for the team
+leader to review and test. No credentials were shared with the AI.
+Date: 2026-12-03
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, PAY-01, PAY-02, GEN-06
+
+Prompt:
+"sure" (after the AI proposed to build the team leader's part next, starting with flight search -> booking).
+
+How the output was used:
+The AI read the backend flight, booking and payment contracts and built the flight pages in the frontend:
+/flights (one-way and round-trip search with passenger types, cabin filter, price filter and sorting, selecting a
+cabin per flight), /flights/[id] (local times, cabins, seats left, baggage and cancellation policy), /flights/book
+(passenger details with extra bags, price check through POST /flight-bookings, then the 10-minute seat hold) and a
+shared /checkout/[type]/[id] page used by flights and hotels (hold countdown, policy acceptance, Stripe Elements card
+payment in test mode, waiting for the webhook confirmation, e-ticket download). The Stripe publishable key comes
+from the backend response, so no key is stored in the frontend. Checked with a production build and with mocked API
+responses in a headless browser; to be tested by the team leader against the real backend. No credentials were shared.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Karim Ahmed Abdulkarim
+Tool: ChatGPT (OpenAI) + task file prepared in the team leader's Claude session
+Related Requirement: HTL-23, HTL-24
+
+Prompt:
+"Do everything in this file, step by step,
+
+How the output was used:
+The AI assisted in creating the files listed in the task file (frontend/src/components/reviews/Stars.tsx, frontend/src/app/hotels/[id]/reviews/page.tsx, frontend/src/app/hotel-bookings/[id]/review/page.tsx) with the provided code, documented this entry, and guided the student through the Git workflow. The changes will be committed on feature/frontend-reviews and submitted through a pull request into develop for the team leader to review and test. No credentials were shared with the AI.
+================================================
+Date: 2026-12-09
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: HTL-11, HTL-12, HTL-14, HTL-15, HTL-16, HTL-17, HTL-18, GEN-06
+
+Prompt:
+"Yes" (to the plan: mandatory frontend first, starting with hotels), after "test every single edge case possible"
+for the flight flow.
+
+How the output was used:
+The AI built /hotels (city and date search, guests and rooms, price and rating filters, sorting) and /hotels/[id]
+(photos, amenities, check-in/out times, cancellation policy, rooms free for the stay, several rooms per booking with
+adults and children ages per room, then the 10-minute hold handed to the shared checkout page). It tested the pages in
+the team leader's browser against the real backend and database (search, details, 2-room hold of $600 for 3 nights)
+and checked 15 hotel edge cases through the API (over occupancy, room already held, same room twice, zero nights,
+past dates, unknown hotel or room, paying before accepting policies). No credentials were shared.
+================================================
+=======
+================================================
+Date: 2026-12-10
+Student: Yehia Atallah
+Tool: Gemini (Google)
+Related Requirement: BLG-02, BLG-05, BLG-06, BLG-09
+
+Prompt:
+"Help me build the Next.js blog list page (frontend/src/app/blog/page.tsx) and single post page (frontend/src/app/blog/[id]/page.tsx) using our existing UI kit, useApi hook, and auth context. The blog list should support keyword search, tag filtering, and pagination via GET /api/posts. The post detail page should fetch GET /api/posts/:id, allow logged-in users to toggle likes via POST/DELETE /api/posts/:id/like, and post comments via POST /api/posts/:id/comments."
+
+How the output was used:
+Reviewed and integrated the generated Next.js components into frontend/src/app/blog/page.tsx and frontend/src/app/blog/[id]/page.tsx on the feature/frontend-blog branch, verified imports against the shared frontend foundation, and opened a pull request into develop. No credentials were shared with the AI.
+================================================
+
+=========================================

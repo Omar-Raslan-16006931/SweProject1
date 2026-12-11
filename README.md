@@ -132,6 +132,16 @@ Bookings are confirmed **only** after the backend receives `payment_intent.succe
 
 ---
 
+### 6. Frontend (Milestone 2)
+
+```bash
+cd frontend
+npm install
+npm run dev   # http://localhost:3000 (backend must be running on :3001)
+```
+
+See `frontend/README.md` for the theme, shared components and page rules.
+
 ## Using the API in Swagger UI
 
 1. `POST /api/auth/login` with an account. The server sets **httpOnly** `access_token` / `refresh_token`

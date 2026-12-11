@@ -5,12 +5,12 @@ const { adult } = require('./t4_fbook');
 
 const localDate = (zone, offsetDays = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + offsetDays * 86400000));
 
-module.exports = async function round4(ctx) {
+module.exports = async function journeyAndConsistency(ctx) {
   const admin = ctx.admin; const g = new Client(); const db = await dbc();
   let r;
 
   // ------------------------------------------------------------------ full journey across every module
-  setSection('R4 — end-to-end journey (admin -> providers -> traveler -> community -> moderation)');
+  setSection('End-to-end journey (admin -> providers -> traveler -> community -> moderation)');
   const code = ('J' + Math.random().toString(36).slice(2, 4)).toUpperCase();
   const air = (await admin.post('/airlines', { name: 'Journey Air', code })).data;
   const am = await makeModerator(admin, 'airline_moderator', air.id, 'journey-airmod');
@@ -38,7 +38,7 @@ module.exports = async function round4(ctx) {
   check('ITN-26', 'flight search from the itinerary finds the outbound on the start date and the return on the last day', r.status === 200 && res0?.outbound.items.some((f) => f.id === out.id) && res0?.return.items.some((f) => f.id === ret.id), r.data);
   const body = { outboundFlightId: out.id, outboundCabinClass: 'Economy', returnFlightId: ret.id, returnCabinClass: 'Economy', passengers: [adult('Journey Traveler', { extraBags: [{ weightKg: 20 }] })] };
   r = await tr.post('/flight-bookings', body);
-  check('FLT-21', 'summary: 300 + 280 fares + 2 x 35 bag fees = 650 USD', r.status === 200 && r.data.total === 650 && r.data.currency === 'USD', r.data?.total);
+  check('FLT-21', 'summary: 300 + 280 fares + 2 x 35 bag fees = 650 EGP', r.status === 200 && r.data.total === 650 && r.data.currency === 'EGP', r.data?.total);
   const fbk = (await tr.post('/flight-bookings/hold', body)).data;
   const fp = await pay(tr, 'flight', fbk.id);
   r = await tr.get(`/flight-bookings/${fbk.id}`);
@@ -51,13 +51,13 @@ module.exports = async function round4(ctx) {
   const hbk = (await tr.post('/hotel-bookings', { hotelId: hotel.id, checkIn: D(start), checkOut: D(start + 4), rooms: [{ roomId: room.id, adults: 2 }] })).data;
   await pay(tr, 'hotel', hbk.id);
   r = await tr.get(`/hotel-bookings/${hbk.id}`);
-  check('HTL-17', 'hotel reservation confirmed', r.data.status === 'Confirmed' && r.data.total === 600 && r.data.currency === 'USD', r.data.status);
+  check('HTL-17', 'hotel reservation confirmed', r.data.status === 'Confirmed' && r.data.total === 600 && r.data.currency === 'EGP', r.data.status);
   const href = r.data.reference;
-  // budget in mixed currencies, shown in EUR; booking prices stay in USD (PAY-04)
+  // budget in mixed currencies, shown in EUR; booking prices stay in EGP (PAY-04)
   await tr.post(`/itineraries/${it.id}/days/${days[0].id}/budgets`, { category: 'food', amount: 50, currency: 'EUR' });
   await tr.post(`/itineraries/${it.id}/days/${days[1].id}/activities`, { name: 'Louvre', cost: 22, currency: 'EUR', time: '10:00' });
   r = await tr.get(`/itineraries/${it.id}/budget-summary`);
-  check('ITN-18 / PAY-04', 'budget shown in the preferred currency (EUR 72); bookings stay in USD', r.data.currency === 'EUR' && r.data.total === 72, { c: r.data.currency, t: r.data.total });
+  check('ITN-18 / PAY-04', 'budget shown in the preferred currency (EUR 72); bookings stay in EGP', r.data.currency === 'EUR' && r.data.total === 72, { c: r.data.currency, t: r.data.total });
   r = await tr.get('/notifications');
   check('GEN-01', 'traveler got both booking confirmations', r.data.items.filter((n) => n.type === 'booking_confirmed').length === 2, r.data.items.map((n) => n.type));
   r = await admin.get('/admin/bookings?status=Confirmed');
@@ -123,7 +123,7 @@ module.exports = async function round4(ctx) {
   check('ITN-21 / ACC-12', "the reader's clone survives the author's deactivation", r.status === 200, r.status);
 
   // ------------------------------------------------------------------ hotel dates follow the hotel's local calendar
-  setSection('R4 — hotel dates in the hotel\'s time zone');
+  setSection('Hotel dates in the hotel\'s time zone');
   const tok = (await admin.post('/hotels', { name: 'Tokyo TZ Hotel', address: '1 Ginza', cityId: 'tokyo', countryCode: 'JP', starClass: 3 })).data;
   const tm = await makeModerator(admin, 'hotel_moderator', tok.id, 'tz-hotmod');
   const tr2 = (await tm.post(`/hotels/${tok.id}/rooms`, { number: 'T1', type: 'Single', beds: 1, maxOccupancy: 1, pricePerNight: 90 })).data;
@@ -138,7 +138,7 @@ module.exports = async function round4(ctx) {
   check('HTL-18', "check-in on the hotel's local today allowed", r.status === 201, r.data?.message);
 
   // ------------------------------------------------------------------ room edits vs existing reservations
-  setSection('R4 — room changes vs reservations');
+  setSection('Room changes vs reservations');
   const rr = (await hmod.post(`/hotels/${hotel.id}/rooms`, { number: 'P2', type: 'Family', beds: 2, maxOccupancy: 4, pricePerNight: 200 })).data;
   await admin.patch(`/admin/providers/hotel/${hotel.id}/reactivate`);
   await hmod.post(`/hotels/${hotel.id}/rooms/${rr.id}/availability`, { from: D(0), to: D(60) });
@@ -151,7 +151,7 @@ module.exports = async function round4(ctx) {
   check('HTL-05', 'raising occupancy and price is fine; reservation keeps its price', r.status === 200 && (await fam.get(`/hotel-bookings/${fr.id}`)).data.total === 400, r.status);
 
   // ------------------------------------------------------------------ what is stored in MongoDB
-  setSection('R4 — database contents & types');
+  setSection('Database contents & types');
   const refs = {
     users: ['airline', 'hotel'], flights: ['airline'], flight_bookings: ['user', 'payment', 'refund', 'segments.flight', 'segments.airline'],
     hotel_reservations: ['user', 'hotel', 'payment', 'refund', 'rooms.room'], notifications: ['user'], audit_logs: ['actor'], payments: ['user', 'booking'],

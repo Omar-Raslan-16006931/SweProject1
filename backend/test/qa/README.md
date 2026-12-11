@@ -10,12 +10,12 @@ seat holds under concurrency, passengers and baggage, Stripe payments and signed
 late), refunds, cancellations (incl. policy changes after booking), hotels, rooms, availability, blocks,
 room-night races, reviews, itineraries, budgets and currency conversion (incl. API outage), clones, blog,
 likes, comments, reports and moderation, notifications, uploads (limits, spoofed files, parallel uploads),
-audit log, error format and injection attempts, and the scheduled jobs. Round 3 adds a permission matrix over
+audit log, error format and injection attempts, and the scheduled jobs. The permissions suite adds a permission matrix over
 every endpoint and role, forged/expired tokens, double-payment and double-refund races, daylight-saving times,
 and whole-database consistency checks (seat counters, room-night locks, payments vs refunds, ratings, counters).
-Round 4 adds one end-to-end journey across every module, hotel dates in the hotel's own time zone, and checks of
+The journey suite adds one end-to-end journey across every module, hotel dates in the hotel's own time zone, and checks of
 what is stored in MongoDB (ObjectId references, real dates, hashed secrets, no card data, seeded reference data).
-Round 5 adds paging integrity when sort values tie, sort orders, flight dates at airports already in "tomorrow",
+The paging suite adds paging integrity when sort values tie, sort orders, flight dates at airports already in "tomorrow",
 e-ticket and CSV contents, refund failures, number/date formats, CORS and response headers.
 
 ## Run

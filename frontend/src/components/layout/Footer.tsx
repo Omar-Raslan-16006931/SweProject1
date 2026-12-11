@@ -1,31 +1,35 @@
+"use client";
+
 import Link from "next/link";
+import { useAuth } from "@/lib/auth";
 import { Container } from "./Container";
 import { Logo } from "./Logo";
 
-const columns = [
-  {
-    title: "Travel",
-    links: [
-      { href: "/flights", label: "Flights" },
-      { href: "/hotels", label: "Hotels" },
-      { href: "/itineraries", label: "Itineraries" },
-    ],
-  },
-  {
-    title: "Community",
-    links: [{ href: "/blog", label: "Blog" }],
-  },
-  {
-    title: "Account",
-    links: [
-      { href: "/profile", label: "Profile" },
-      { href: "/bookings", label: "My bookings" },
-      { href: "/notifications", label: "Notifications" },
-    ],
-  },
-];
+type Col = { title: string; links: { href: string; label: string }[] };
+
+/** Links follow the signed-in role so nobody is sent to a page they cannot open. */
+function columnsFor(role?: string): Col[] {
+  const traveler = role === "user";
+  const account: Col["links"] = role
+    ? [{ href: "/profile", label: "Profile" }, ...(traveler ? [{ href: "/bookings", label: "My bookings" }] : []), { href: "/notifications", label: "Notifications" }]
+    : [{ href: "/login", label: "Log in" }, { href: "/register", label: "Sign up" }];
+  return [
+    {
+      title: "Travel",
+      links: [
+        { href: "/flights", label: "Flights" },
+        { href: "/hotels", label: "Hotels" },
+        { href: traveler ? "/itineraries" : "/itineraries/explore", label: "Itineraries" },
+      ],
+    },
+    { title: "Community", links: [{ href: "/blog", label: "Blog" }, { href: "/itineraries/explore", label: "Shared trips" }] },
+    { title: "Account", links: account },
+  ];
+}
 
 export function Footer() {
+  const { user } = useAuth();
+  const columns = columnsFor(user?.role);
   return (
     <footer className="mt-24 border-t border-line">
       <Container className="grid gap-10 py-12 sm:grid-cols-[2fr_1fr_1fr_1fr]">

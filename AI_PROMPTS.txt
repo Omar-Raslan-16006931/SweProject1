@@ -261,3 +261,71 @@ Reviewed and integrated the generated Next.js components into frontend/src/app/b
 ================================================
 
 =========================================
+
+================================================
+Date: 2026-12-09
+Student: Omar Raslan (team leader)
+Tool: Claude (Anthropic)
+Related Requirement: FLT-25, FLT-26, HTL-20, HTL-21, PAY-03
+
+Prompt:
+"Yes" (to the plan: mandatory frontend first; after hotels, My bookings and cancellations).
+
+How the output was used:
+The AI built /bookings (flights and hotels, grouped upcoming / past / cancelled with counts, hold timer and pay link
+for unpaid holds) and /bookings/[type]/[id] (trip or stay details, passengers or rooms, payment and refund status,
+e-ticket download, review link for completed stays, and cancellation that first shows the refund amount from the
+provider's tiers via the cancellation-preview endpoint). Tested in the team leader's browser against the real backend
+(list counts, expired bookings, details). No credentials were shared.
+================================================
+
+=========================================
+[M2] Moderator dashboards (airline + hotel)
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Build the airline and hotel moderator dashboards in the
+same calm design: airline = list my flights, create flight with cabins,
+edit/add cabins, cancel flight, bookings + seats left, passenger CSV.
+Hotel = reservations with filters, rooms CRUD with bookable date ranges
+and blocked nights, hotel details + photos, check-in/out + refund tiers."
+Files: frontend/src/app/moderator/airline/page.tsx,
+       frontend/src/app/moderator/airline/flights/[id]/page.tsx,
+       frontend/src/app/moderator/hotel/page.tsx,
+       frontend/src/components/moderator/CabinFields.tsx,
+       frontend/src/components/moderator/hotel/*.tsx
+Reviewed and tested by Omar. Backend still validates and authorizes everything.
+==================================================
+=======
+
+=========================================
+===========================================
+==================================================
+[M2] Admin console, itinerary editing, public itineraries, blog writing, role-aware nav
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Finish every mandatory M2 page: admin (overview, accounts,
+moderators, airlines/hotels, bookings, reports moderation, audit log);
+itinerary editing (trip, days, reorder, activities + photos, budgets,
+intercity transport, book hotels/flights per city); explore + copy public
+itineraries; blog write/edit/drafts/my posts, comment edit/delete,
+report content; navbar links per role. Profile and notifications pages
+taken from the backup of the teammates' task files."
+Reviewed and tested by Omar. Backend still validates and authorizes everything.
+==================================================
+
+==================================================
+[M2] Testing rounds and fixes
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Test everything, all types of tests, edge cases, 5 rounds,
+never change a test to match the answer."
+Done: (1) type check, lint, build for frontend and backend; (2) contract audit
+script: every frontend API call checked against backend routes and DTO fields
+(backend forbids unknown fields); (3) Playwright browser tests per role and page
+asserting exact request payloads; (4) 375px/1280px sweep with worst-case data,
+axe accessibility checks and console-error checks; (5) full regression, run 3x.
+Bugs found and fixed: phone could not be removed but UI said saved; footer and
+navbar linked roles to pages they cannot open; text contrast below WCAG AA;
+inline links without underline; long words scrolled pages sideways; like button
+and star ratings had wrong accessible names; field errors not announced.
+Added: itinerary PDF export (print layout), airline profile/policies, edit flight,
+review edit/delete, author pages, attraction suggestions.
+Reviewed by Omar.
+==================================================

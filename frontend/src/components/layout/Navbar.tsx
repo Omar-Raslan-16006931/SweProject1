@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, LogOut, Menu, Ticket, User as UserIcon, X } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, PenLine, Ticket, User as UserIcon, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -9,17 +9,26 @@ import { ButtonLink } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
+import type { Role } from "@/lib/types";
 import { quick, spring } from "@/lib/motion";
 import { Container } from "./Container";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { Logo } from "./Logo";
 
-const links = [
-  { href: "/flights", label: "Flights" },
-  { href: "/hotels", label: "Hotels" },
-  { href: "/itineraries", label: "Itineraries" },
-  { href: "/blog", label: "Blog" },
-];
+type NavLink = { href: string; label: string };
+
+/** Each role sees only the pages it can use; the backend still enforces every role check. */
+function linksFor(role?: Role): NavLink[] {
+  if (role === "admin") return [{ href: "/admin", label: "Admin" }, { href: "/itineraries/explore", label: "Itineraries" }, { href: "/blog", label: "Blog" }];
+  if (role === "airline_moderator") return [{ href: "/moderator/airline", label: "Dashboard" }, { href: "/flights", label: "Flights" }, { href: "/blog", label: "Blog" }];
+  if (role === "hotel_moderator") return [{ href: "/moderator/hotel", label: "Dashboard" }, { href: "/hotels", label: "Hotels" }, { href: "/blog", label: "Blog" }];
+  return [
+    { href: "/flights", label: "Flights" },
+    { href: "/hotels", label: "Hotels" },
+    { href: role === "user" ? "/itineraries" : "/itineraries/explore", label: "Itineraries" },
+    { href: "/blog", label: "Blog" },
+  ];
+}
 
 const icon = { size: 18, strokeWidth: 1.5 };
 
@@ -63,7 +72,10 @@ export function Navbar() {
     router.push("/");
   };
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const links = linksFor(user?.role);
+  // Most specific link wins, so /itineraries/explore does not also light up /itineraries
+  const activeHref = links.map((l) => l.href).filter((h) => pathname === h || pathname.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string) => href === activeHref;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
@@ -115,7 +127,8 @@ export function Navbar() {
                       </div>
                       <div className="my-1 h-px bg-line" />
                       <MenuLink href="/profile" icon={<UserIcon {...icon} />} onClick={() => setMenuOpen(false)}>Profile</MenuLink>
-                      <MenuLink href="/bookings" icon={<Ticket {...icon} />} onClick={() => setMenuOpen(false)}>My bookings</MenuLink>
+                      {user.role === "user" && <MenuLink href="/bookings" icon={<Ticket {...icon} />} onClick={() => setMenuOpen(false)}>My bookings</MenuLink>}
+                      {user.role === "user" && <MenuLink href="/blog/mine" icon={<PenLine {...icon} />} onClick={() => setMenuOpen(false)}>My posts</MenuLink>}
                       <div className="my-1 h-px bg-line" />
                       <button onClick={onLogout} className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-2 transition-colors hover:bg-raised hover:text-ink">
                         <LogOut {...icon} className="text-muted" />
@@ -143,7 +156,7 @@ export function Navbar() {
         {mobileOpen && (
           <motion.nav initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={spring} className="border-t border-line md:hidden">
             <Container className="flex flex-col py-2">
-              {[...links, ...(user ? [{ href: "/profile", label: "Profile" }, { href: "/bookings", label: "My bookings" }] : [{ href: "/login", label: "Log in" }, { href: "/register", label: "Sign up" }])].map((l) => (
+              {[...links, ...(user ? [{ href: "/profile", label: "Profile" }, ...(user.role === "user" ? [{ href: "/bookings", label: "My bookings" }, { href: "/blog/mine", label: "My posts" }] : [])] : [{ href: "/login", label: "Log in" }, { href: "/register", label: "Sign up" }])].map((l) => (
                 <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="flex h-11 items-center text-[15px] text-ink">
                   {l.label}
                 </Link>

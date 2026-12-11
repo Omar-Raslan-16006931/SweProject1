@@ -6,7 +6,7 @@ import { ItinerariesService } from './itineraries.service';
 import {
   CreateActivityDto, CreateBudgetDto, CreateDayDto, CreateItineraryDto, CreateTransportCostDto, CurrencyQueryDto,
   ItineraryFlightSearchDto, ItineraryHotelSearchDto, PublicItinerarySearchDto, ReorderDayDto, UpdateActivityDto,
-  UpdateBudgetDto, UpdateDayDto, UpdateItineraryDto, UpdateTransportCostDto,
+  UpdateBudgetDto, UpdateDayDto, UpdateItineraryDto, UpdateTransportCostDto, LinkBookingDto,
 } from './dto/itinerary.dto';
 import { OptionalAuth, Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -215,6 +215,35 @@ export class ItinerariesController {
   @ApiOperation({ summary: 'Delete a transport cost entry (ITN-16)' })
   deleteTransport(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.service.deleteTransport(id, user);
+  }
+
+  @Get('itineraries/:id/linkable-bookings')
+  @Roles(Role.USER)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'My Confirmed / Completed bookings not yet linked to this itinerary (ITN-27, bonus)' })
+  linkable(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.service.linkableBookings(id, user);
+  }
+
+  @Post('itineraries/:id/days/:dayId/bookings')
+  @Roles(Role.USER)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'Link one of my Confirmed bookings to a day; hotels feed accommodation, flights feed intercity transport (ITN-27, bonus)' })
+  linkBooking(
+    @Param('id', ParseObjectIdPipe) id: string, @Param('dayId', ParseObjectIdPipe) dayId: string, @Body() dto: LinkBookingDto, @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.linkBooking(id, dayId, dto, user);
+  }
+
+  @Delete('itineraries/:id/days/:dayId/bookings/:bookingId')
+  @Roles(Role.USER)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'Unlink a booking from a day (the booking itself is not changed) (ITN-27, bonus)' })
+  unlinkBooking(
+    @Param('id', ParseObjectIdPipe) id: string, @Param('dayId', ParseObjectIdPipe) dayId: string,
+    @Param('bookingId', ParseObjectIdPipe) bookingId: string, @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.unlinkBooking(id, dayId, bookingId, user);
   }
 
   @Get('itineraries/:id/budget-summary')

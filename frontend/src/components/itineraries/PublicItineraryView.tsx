@@ -1,5 +1,6 @@
 "use client";
 
+import { FavouriteButton } from "@/components/favourites/FavouriteButton";
 import { ArrowLeft, Clock, Copy, FileDown } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,6 +64,7 @@ function PublicItinerary({ id, initial }: { id: string; initial: PublicView | nu
         </div>
         <div className="print-hide flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => window.print()} icon={<FileDown size={16} strokeWidth={1.5} />}>PDF</Button>
+        {!mine && <FavouriteButton type="itinerary" targetId={it.id} />}
         {mine ? (
           <ButtonLink href={`/itineraries/${it.id}`} variant="secondary">Edit my itinerary</ButtonLink>
         ) : user?.role === "user" ? (

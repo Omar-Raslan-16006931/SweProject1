@@ -10,12 +10,12 @@ import { AuthService } from '../auth/auth.service';
 import { AuditAction, AuditService } from '../audit/audit.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
-import { AccountStatus, BookingStatus, BookingType, NotificationType, Role } from '../../common/enums';
+import { AccountStatus, BookingStatus, BookingType, NotificationType, PLATFORM_CURRENCY, Role } from '../../common/enums';
 import { notFound } from '../../common/utils/errors';
-import { addDays, formatDateOnly, parseDateOnly } from '../../common/utils/dates';
+import { addDays, formatDateOnly, parseDateOnly, todayUtc } from '../../common/utils/dates';
 import { paginateAggregate, paginateQuery } from '../../common/utils/pagination';
 import { containsInsensitive } from '../../common/utils/regex';
-import { AccountsQueryDto, AdminBookingsQueryDto, CreateModeratorDto } from './dto/admin.dto';
+import { AccountsQueryDto, AdminBookingsQueryDto, AnalyticsQueryDto, CreateModeratorDto } from './dto/admin.dto';
 
 @Injectable()
 export class AdminService {
@@ -236,5 +236,126 @@ export class AdminService {
 
   isValidId(id: string) {
     return Types.ObjectId.isValid(id);
+  }
+
+  // ------------------------------------------------------------------ BON-01 (bonus): analytics per provider
+
+  /**
+   * Bookings and revenue per airline and per hotel for a period. A booking counts in the period in which it was
+   * paid (confirmedAt); refunds count in the period in which they were issued. Amounts are in the platform currency.
+   * A round trip on two airlines is split by segment (each airline gets its own fare and baggage fees).
+   */
+  async analytics(q: AnalyticsQueryDto) {
+    const today = todayUtc();
+    const to = q.to ? parseDateOnly(q.to, 'to') : today;
+    const from = q.from ? parseDateOnly(q.from, 'from') : addDays(to, -29);
+    if (from > to) throw new BadRequestException({ message: '"from" must be on or before "to"', code: 'VALIDATION_ERROR' });
+    if ((to.getTime() - from.getTime()) / 86400000 > 366) throw new BadRequestException({ message: 'The period can be at most one year' });
+    const range = { $gte: from, $lt: addDays(to, 1) };
+    const round = (n: number) => Math.round(n * 100) / 100;
+
+    const flightRows = await this.flightBookings.aggregate([
+      { $match: { confirmedAt: range } },
+      { $unwind: '$segments' },
+      {
+        $group: {
+          _id: '$segments.airline',
+          bookings: { $addToSet: '$_id' },
+          cancelled: { $addToSet: { $cond: [{ $eq: ['$status', BookingStatus.CANCELLED] }, '$_id', null] } },
+          seats: { $sum: '$segments.seats' },
+          revenue: { $sum: { $add: ['$segments.fare', '$segments.baggageFee'] } },
+        },
+      },
+    ]);
+    const hotelRows = await this.hotelReservations.aggregate([
+      { $match: { confirmedAt: range } },
+      {
+        $group: {
+          _id: '$hotel',
+          bookings: { $sum: 1 },
+          cancelled: { $sum: { $cond: [{ $eq: ['$status', BookingStatus.CANCELLED] }, 1, 0] } },
+          nights: { $sum: { $multiply: ['$nights', { $size: '$rooms' }] } },
+          revenue: { $sum: '$total' },
+        },
+      },
+    ]);
+
+    // Refunds issued in the period (not failed), attributed to the booking's provider (outbound airline for flights).
+    const refunds = await this.flightBookings.db
+      .collection('refunds')
+      .find({ createdAt: range, status: { $ne: 'Failed' } })
+      .project({ bookingType: 1, booking: 1, amount: 1 })
+      .toArray();
+    const refundBy = new Map<string, number>();
+    const fbIds = refunds.filter((r) => r.bookingType === BookingType.FLIGHT).map((r) => r.booking);
+    const hrIds = refunds.filter((r) => r.bookingType === BookingType.HOTEL).map((r) => r.booking);
+    const [fbs, hrs] = await Promise.all([
+      this.flightBookings.find({ _id: { $in: fbIds } }).select('segments.airline segments.direction').lean(),
+      this.hotelReservations.find({ _id: { $in: hrIds } }).select('hotel').lean(),
+    ]);
+    for (const r of refunds) {
+      let key: string | undefined;
+      if (r.bookingType === BookingType.FLIGHT) {
+        const b: any = fbs.find((x) => String(x._id) === String(r.booking));
+        const seg = b?.segments?.find((s: any) => s.direction === 'outbound') ?? b?.segments?.[0];
+        key = seg ? `airline:${seg.airline}` : undefined;
+      } else {
+        const h = hrs.find((x) => String(x._id) === String(r.booking));
+        key = h ? `hotel:${h.hotel}` : undefined;
+      }
+      if (key) refundBy.set(key, (refundBy.get(key) ?? 0) + r.amount);
+    }
+
+    const airlineIds = new Set([...flightRows.map((r) => String(r._id)), ...[...refundBy.keys()].filter((k) => k.startsWith('airline:')).map((k) => k.slice(8))]);
+    const hotelIds = new Set([...hotelRows.map((r) => String(r._id)), ...[...refundBy.keys()].filter((k) => k.startsWith('hotel:')).map((k) => k.slice(6))]);
+    const [airlines, hotels] = await Promise.all([
+      this.airlines.find({ _id: { $in: [...airlineIds] } }).select('name code active').lean(),
+      this.hotels.find({ _id: { $in: [...hotelIds] } }).select('name cityId active').lean(),
+    ]);
+
+    const airlineStats = [...airlineIds].map((id) => {
+      const row: any = flightRows.find((r) => String(r._id) === id);
+      const a = airlines.find((x) => String(x._id) === id);
+      const revenue = round(row?.revenue ?? 0);
+      const refunded = round(refundBy.get(`airline:${id}`) ?? 0);
+      return {
+        id, name: a?.name ?? 'Deleted airline', code: a?.code ?? null, active: a?.active ?? false,
+        bookings: row?.bookings.length ?? 0, cancelled: (row?.cancelled ?? []).filter(Boolean).length, seats: row?.seats ?? 0,
+        revenue, refunds: refunded, net: round(revenue - refunded),
+      };
+    });
+    const hotelStats = [...hotelIds].map((id) => {
+      const row: any = hotelRows.find((r) => String(r._id) === id);
+      const h = hotels.find((x) => String(x._id) === id);
+      const revenue = round(row?.revenue ?? 0);
+      const refunded = round(refundBy.get(`hotel:${id}`) ?? 0);
+      return {
+        id, name: h?.name ?? 'Deleted hotel', cityId: h?.cityId ?? null, active: h?.active ?? false,
+        bookings: row?.bookings ?? 0, cancelled: row?.cancelled ?? 0, roomNights: row?.nights ?? 0,
+        revenue, refunds: refunded, net: round(revenue - refunded),
+      };
+    });
+    const byNet = (a: { net: number }, b: { net: number }) => b.net - a.net;
+    const sum = (xs: { revenue: number; refunds: number; bookings: number }[]) => ({
+      bookings: xs.reduce((s, x) => s + x.bookings, 0),
+      revenue: round(xs.reduce((s, x) => s + x.revenue, 0)),
+      refunds: round(xs.reduce((s, x) => s + x.refunds, 0)),
+    });
+    const fl = sum(airlineStats);
+    const ho = sum(hotelStats);
+    return {
+      from: formatDateOnly(from),
+      to: formatDateOnly(to),
+      currency: PLATFORM_CURRENCY,
+      totals: {
+        flightBookings: fl.bookings,
+        hotelBookings: ho.bookings,
+        revenue: round(fl.revenue + ho.revenue),
+        refunds: round(fl.refunds + ho.refunds),
+        net: round(fl.revenue + ho.revenue - fl.refunds - ho.refunds),
+      },
+      airlines: airlineStats.sort(byNet),
+      hotels: hotelStats.sort(byNet),
+    };
   }
 }

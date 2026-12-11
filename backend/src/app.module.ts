@@ -24,6 +24,7 @@ import { ItinerariesModule } from './modules/itineraries/itineraries.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { FavouritesModule } from './modules/favourites/favourites.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { AdminModule } from './modules/admin/admin.module';
     BlogModule,
     ReportsModule,
     AdminModule,
+    FavouritesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

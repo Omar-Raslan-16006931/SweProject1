@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Review } from './schemas/review.schema';
@@ -9,7 +9,7 @@ import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { BookingStatus, Role } from '../../common/enums';
 import { notFound } from '../../common/utils/errors';
 import { paginateQuery } from '../../common/utils/pagination';
-import { CreateReviewDto, UpdateReviewDto } from './reviews.dto';
+import { CreateReviewDto, ReplyReviewDto, UpdateReviewDto } from './reviews.dto';
 import { HotelsService } from '../hotels/hotels.service';
 
 @Injectable()
@@ -44,6 +44,7 @@ export class ReviewsService {
       rating: r.rating,
       text: r.text,
       hidden: r.hidden,
+      reply: r.reply?.text ? { text: r.reply.text, repliedAt: r.reply.repliedAt } : null,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
     };
@@ -93,6 +94,33 @@ export class ReviewsService {
     await r.deleteOne();
     await this.recalc(r.hotel);
     return { deleted: true, id };
+  }
+
+  /** HTL-26 (bonus): only the moderator of the reviewed hotel may reply; replying again replaces the reply. */
+  private async forMyHotel(id: string, user: AuthUser) {
+    const r = await this.reviews.findById(id);
+    if (!r) throw notFound('Review');
+    if (!user.hotelId || String(r.hotel) !== String(user.hotelId)) {
+      throw new ForbiddenException({ message: 'You can only reply to reviews of your own hotel' });
+    }
+    return r;
+  }
+
+  async reply(id: string, dto: ReplyReviewDto, user: AuthUser) {
+    const r = await this.forMyHotel(id, user);
+    if (r.hidden) throw new ConflictException({ message: 'This review was hidden by a moderator and cannot be replied to' });
+    r.reply = { text: dto.text, moderator: new Types.ObjectId(user.id), repliedAt: new Date() };
+    r.markModified('reply');
+    await r.save();
+    return this.serialize(await r.populate('user', 'name status'));
+  }
+
+  async removeReply(id: string, user: AuthUser) {
+    const r = await this.forMyHotel(id, user);
+    r.reply = null;
+    r.markModified('reply');
+    await r.save();
+    return this.serialize(await r.populate('user', 'name status'));
   }
 
   /** HTL-24: average, count and reviews (newest first, paginated). */

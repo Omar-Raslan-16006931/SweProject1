@@ -28,6 +28,8 @@ export class Post {
   @Prop({ default: 0, index: true }) score: number;
   @Prop({ default: false, index: true }) hidden: boolean;
   @Prop({ default: false, index: true }) authorDeactivated: boolean;
+  /** BLG-13 (bonus): an itinerary of the author attached to the post. */
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Itinerary', default: null }) itinerary?: Types.ObjectId | null;
 }
 export const PostSchema = SchemaFactory.createForClass(Post);
 

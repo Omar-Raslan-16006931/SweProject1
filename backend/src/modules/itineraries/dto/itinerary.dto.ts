@@ -45,6 +45,12 @@ export class UpdateItineraryDto {
   visibility?: Visibility;
 }
 
+/** ITN-27 (bonus) */
+export class LinkBookingDto {
+  @ApiProperty({ enum: ['flight', 'hotel'] }) @IsIn(['flight', 'hotel']) type: 'flight' | 'hotel';
+  @ApiProperty({ description: 'Id of one of my Confirmed (or Completed) flight bookings or hotel reservations' }) @IsMongoId() bookingId: string;
+}
+
 export class CreateDayDto {
   @ApiProperty({ example: 'cairo', description: 'City from GET /api/cities' })
   @IsString() @IsNotEmpty()

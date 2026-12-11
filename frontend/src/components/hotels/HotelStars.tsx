@@ -4,7 +4,7 @@ import { Star } from "lucide-react";
 export function HotelStars({ value }: { value: number | null }) {
   if (!value) return null;
   return (
-    <span className="inline-flex gap-0.5 text-ink-2" aria-label={`${value}-star hotel`}>
+    <span role="img" className="inline-flex gap-0.5 text-ink-2" aria-label={`${value}-star hotel`}>
       {Array.from({ length: value }, (_, i) => (
         <Star key={i} size={12} strokeWidth={1.5} className="fill-current" />
       ))}

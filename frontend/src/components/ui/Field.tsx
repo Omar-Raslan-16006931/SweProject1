@@ -20,7 +20,7 @@ export function Field({ label, error, hint, children, className }: { label?: str
     <label className={cn("flex flex-col gap-1.5", className)}>
       {label && <span className="text-sm font-medium text-ink-2">{label}</span>}
       {children}
-      {error ? <span className="text-sm text-danger">{error}</span> : hint ? <span className="text-sm text-muted">{hint}</span> : null}
+      {error ? <span role="alert" className="text-sm text-danger">{error}</span> : hint ? <span className="text-sm text-muted">{hint}</span> : null}
     </label>
   );
 }

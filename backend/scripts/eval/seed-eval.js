@@ -118,8 +118,8 @@ async function bookHotel(c, hotelId, roomId, checkIn, checkOut, adults = 2) {
   row('A1', process.env.ADMIN_EMAIL.toLowerCase());
 
   const travelers = {
-    U1: 'Omar Traveler', U2: 'Sara Second', U3: 'Samir Suspended', U4: 'Laila Locked', U5: 'Dina Disposable', U6: 'Hany Suspendable', U7: 'Rana Reset',
-    X1: 'Youssef Reviewer', X2: 'Mariam Reviewer', X3: 'Karim Reviewer', X4: 'Nour Reviewer', X5: 'Ali Reviewer', X6: 'Salma Reviewer',
+    U1: 'Omar Hassan', U2: 'Sara Mahmoud', U3: 'Samir Adel', U4: 'Laila Fathy', U5: 'Dina Kamal', U6: 'Hany Mostafa', U7: 'Rana Youssef',
+    X1: 'Youssef Nabil', X2: 'Mariam Ezzat', X3: 'Karim Saleh', X4: 'Nour Hamdy', X5: 'Ali Sherif', X6: 'Salma Tarek',
   };
   const U = {};
   for (const [key, name] of Object.entries(travelers)) {
@@ -229,21 +229,21 @@ async function bookHotel(c, hotelId, roomId, checkIn, checkOut, adults = 2) {
 
   // ---------------------------------------------------------------- Flight bookings (real Stripe payments)
   C.log('\nFlight bookings');
-  const FB1 = await bookFlight(U.U1, F4, 'Economy', [adult('Omar Traveler', 'A1000001')]);
+  const FB1 = await bookFlight(U.U1, F4, 'Economy', [adult('Omar Hassan', 'A1000001')]);
   row('FB1', `${FB1.id} U1 on F4, Confirmed (never cancel)`);
-  const FB3 = await bookFlight(U.U2, F4, 'Economy', [adult('Sara Second', 'A2000001')]);
+  const FB3 = await bookFlight(U.U2, F4, 'Economy', [adult('Sara Mahmoud', 'A2000001')]);
   row('FB3', `${FB3.id} U2 on F4, total ${FB3.total}, Confirmed`);
-  const FB4 = await bookFlight(U.U6, F9, 'Economy', [adult('Hany Suspendable', 'A6000001')]);
+  const FB4 = await bookFlight(U.U6, F9, 'Economy', [adult('Hany Mostafa', 'A6000001')]);
   row('FB4', `${FB4.id} U6 on F9 (AL4), Confirmed`);
-  const FB5 = await bookFlight(U.U2, F5, 'Economy', [adult('Sara Second', 'A2000002')]);
+  const FB5 = await bookFlight(U.U2, F5, 'Economy', [adult('Sara Mahmoud', 'A2000002')]);
   row('FB5', `${FB5.id} U2 on F5, Confirmed`);
-  const FB2 = await bookFlight(U.U1, F5, 'Economy', [adult('Omar Traveler', 'A1000002')]);
+  const FB2 = await bookFlight(U.U1, F5, 'Economy', [adult('Omar Hassan', 'A1000002')]);
   await U.U1.post(`/flight-bookings/${FB2.id}/cancel`);
   row('FB2', `${FB2.id} U1, Cancelled with a Stripe refund`);
-  const FB6 = await bookFlight(U.U1, F6, 'Economy', [adult('Omar Traveler', 'A1000003')]);
+  const FB6 = await bookFlight(U.U1, F6, 'Economy', [adult('Omar Hassan', 'A1000003')]);
 
   // FB7: a hold with a PaymentIntent, then its hold time is moved into the past; the app's scheduler expires it
-  const FB7 = await U.U2.post('/flight-bookings/hold', { outboundFlightId: F1.id, outboundCabinClass: 'Economy', passengers: [adult('Sara Second', 'A2000003')] });
+  const FB7 = await U.U2.post('/flight-bookings/hold', { outboundFlightId: F1.id, outboundCabinClass: 'Economy', passengers: [adult('Sara Mahmoud', 'A2000003')] });
   await U.U2.post(`/bookings/flight/${FB7.id}/accept-policies`);
   await U.U2.post('/payments', { bookingType: 'flight', bookingId: FB7.id });
   await db.collection('flight_bookings').updateOne({ _id: oid(FB7.id) }, { $set: { holdExpiresAt: new Date(Date.now() - 15 * 60000), createdAt: new Date(Date.now() - 25 * 60000) } });

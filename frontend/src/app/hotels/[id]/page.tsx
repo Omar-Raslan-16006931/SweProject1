@@ -154,7 +154,7 @@ function HotelDetails() {
           <h2 className="text-lg font-medium">Rooms</h2>
           <div className="flex items-center gap-2">
             <Input type="date" aria-label="Check-in" className="w-40" min={isoDay()} value={checkIn} onChange={(e) => changeDates(e.target.value, checkOut)} />
-            <span className="text-muted">to</span>
+            <span className="shrink-0 text-muted">to</span>
             <Input type="date" aria-label="Check-out" className="w-40" min={checkIn || isoDay(1)} value={checkOut} onChange={(e) => changeDates(checkIn, e.target.value)} />
           </div>
         </div>

@@ -12,7 +12,7 @@ const ids = JSON.parse(fs.readFileSync(process.env.EVAL_IDS ?? path.join(__dirna
 const day = (n: number) => { const d = new Date(`${ids.D}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 test("X1 pays for PH701 with the Stripe test card, then cancels for a full refund", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -47,8 +47,14 @@ test("X1 pays for PH701 with the Stripe test card, then cancels for a full refun
   if (await zip.count()) await zip.fill("11511");
   await page.getByRole("button", { name: /^Pay / }).click();
 
-  // confirmed only once Stripe's payment_intent.succeeded webhook reaches the backend
-  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible({ timeout: 60_000 });
+  // Confirmed only once Stripe's payment_intent.succeeded webhook reaches the backend. Stripe test mode can
+  // deliver it minutes late; the page then offers "Check again", which is what a user would press.
+  const confirmed = page.getByRole("heading", { name: "Booking confirmed" });
+  const again = page.getByRole("button", { name: "Check again" });
+  await expect(async () => {
+    if (await again.isVisible()) await again.click();
+    await expect(confirmed).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 240_000, intervals: [5_000] });
 
   await page.goto(`/bookings/flight/${bookingId}`);
   await expect(page.getByText("Confirmed").first()).toBeVisible({ timeout: 20_000 });

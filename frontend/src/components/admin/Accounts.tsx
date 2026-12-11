@@ -87,7 +87,7 @@ export function Accounts() {
               <tr key={a.id}>
                 <td className={td}><p>{a.name}</p><p className="text-xs text-muted">{a.email}</p></td>
                 <td className={td}>{ROLE_LABEL[a.role] ?? a.role}{a.mustChangePassword && <p className="text-xs text-muted">Must change password</p>}</td>
-                <td className={td}><Badge tone={a.status === "active" ? "success" : a.status === "suspended" ? "warning" : "neutral"}>{a.status}</Badge></td>
+                <td className={td}><Badge tone={a.status === "active" ? "success" : a.status === "suspended" ? "warning" : "neutral"}>{a.status[0].toUpperCase() + a.status.slice(1)}</Badge></td>
                 <td className={`${td} text-ink-2`}>{formatDate(a.registeredAt)}</td>
                 <td className={`${td} text-right whitespace-nowrap`}>
                   {a.id !== user?.id && a.role !== "admin" && a.status !== "deactivated" && (

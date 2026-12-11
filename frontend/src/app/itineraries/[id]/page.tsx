@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowUp, BedDouble, Clock, Globe, ImagePlus, Lock, Pencil, Plane, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, BedDouble, Clock, FileDown, Globe, ImagePlus, Lock, Pencil, Plane, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -28,7 +28,7 @@ type Editing =
 
 type Deleting = { label: string; message: string; path: string } | null;
 
-const iconBtn = "flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
+const iconBtn = "print-hide flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
 
 /** ITN-01 to ITN-20: view and edit one of my itineraries. */
 function ItineraryDetail() {
@@ -133,7 +133,7 @@ function ItineraryDetail() {
 
   return (
     <FadeIn>
-      <Link href="/itineraries" className="inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink">
+      <Link href="/itineraries" className="print-hide inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink">
         <ArrowLeft size={16} strokeWidth={1.5} />
         My itineraries
       </Link>
@@ -149,7 +149,8 @@ function ItineraryDetail() {
           {it.clonedFrom && <p className="mt-1 text-sm text-muted">Copied from “{it.clonedFrom.title}” by {it.clonedFrom.authorName}</p>}
           {it.hidden && <Badge tone="danger" className="mt-2">Hidden by a moderator</Badge>}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="print-hide flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => window.print()} icon={<FileDown size={16} strokeWidth={1.5} />}>PDF</Button>
           <Button variant="secondary" onClick={() => setEditing({ kind: "trip" })} icon={<Pencil size={16} strokeWidth={1.5} />}>Edit</Button>
           <Button variant="secondary" loading={busy && !deleting && !deleteTrip} onClick={toggleVisibility} icon={it.visibility === "Public" ? <Globe size={16} strokeWidth={1.5} /> : <Lock size={16} strokeWidth={1.5} />}>
             {it.visibility === "Public" ? "Public" : "Private"}
@@ -228,7 +229,7 @@ function ItineraryDetail() {
                     </ul>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 [&>button]:print:hidden">
                     <button onClick={() => setEditing({ kind: "activity", day: d, activity: null })} className="flex cursor-pointer items-center gap-1 text-sm text-brand-700 hover:underline"><Plus size={14} strokeWidth={1.5} />Activity</button>
                     <button onClick={() => setEditing({ kind: "budget", day: d, budget: null })} className="flex cursor-pointer items-center gap-1 text-sm text-brand-700 hover:underline"><Plus size={14} strokeWidth={1.5} />Budget</button>
                     {dayTotal(d.id) !== undefined && (
@@ -240,7 +241,7 @@ function ItineraryDetail() {
             ))
           )}
           {it.days.length > 0 && (
-            <Button variant="secondary" className="w-full" icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setEditing({ kind: "day", day: null })}>Add day</Button>
+            <Button variant="secondary" className="print-hide w-full" icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setEditing({ kind: "day", day: null })}>Add day</Button>
           )}
 
           {/* ITN-14 intercity transport */}
@@ -248,7 +249,7 @@ function ItineraryDetail() {
             <section className="mt-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-medium">Intercity transport</h2>
-                <Button size="sm" variant="secondary" icon={<Plus size={14} strokeWidth={1.5} />} onClick={() => setEditing({ kind: "transport", cost: null })}>Add</Button>
+                <Button size="sm" variant="secondary" className="print-hide" icon={<Plus size={14} strokeWidth={1.5} />} onClick={() => setEditing({ kind: "transport", cost: null })}>Add</Button>
               </div>
               {it.transportCosts.length ? (
                 <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
@@ -263,13 +264,13 @@ function ItineraryDetail() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-muted">Trains, buses or flights between cities go here</p>
+                <p className="print-hide mt-2 text-sm text-muted">Trains, buses or flights between cities go here</p>
               )}
             </section>
           )}
         </div>
 
-        <aside className="grid content-start gap-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="print-plain grid content-start gap-4 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-line bg-surface p-6">
             <p className="text-sm text-ink-2">Total budget</p>
             <p className="mt-1 font-mono text-[28px] leading-tight font-medium tabular-nums">{budget ? formatMoney(budget.total, budget.currency) : "–"}</p>
@@ -289,7 +290,7 @@ function ItineraryDetail() {
           </div>
 
           {it.cityGroups.length > 0 && (
-            <div className="rounded-2xl border border-line bg-surface p-6">
+            <div className="print-hide rounded-2xl border border-line bg-surface p-6">
               <p className="text-sm font-medium">Book for this trip</p>
               <ul className="mt-3 grid gap-3 text-sm">
                 {it.cityGroups.map((g, gi) => {

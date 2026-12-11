@@ -228,3 +228,17 @@ test("not found and server errors show an error with retry", async ({ page }) =>
   await page.getByRole("button", { name: /Try again|Retry/ }).click();
   await expect(page.getByRole("heading", { name: "Egypt and UAE" })).toBeVisible();
 });
+
+test("PDF export: print layout shows the trip and hides navigation and edit controls", async ({ page }) => {
+  await open(page);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("header").first()).toBeHidden();
+  await expect(page.getByRole("button", { name: "Edit day 1" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add day" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "PDF" })).toBeHidden();
+  await expect(page.getByText("Pyramids")).toBeVisible();
+  await expect(page.getByText("Total budget")).toBeVisible();
+  const pdf = await page.pdf({ format: "A4" });
+  expect(pdf.byteLength).toBeGreaterThan(10_000);
+  await page.screenshot({ path: "test-results/itinerary-print.png", fullPage: true });
+});

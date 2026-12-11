@@ -311,3 +311,22 @@ report content; navbar links per role. Profile and notifications pages
 taken from the backup of the teammates' task files."
 Reviewed and tested by Omar. Backend still validates and authorizes everything.
 ==================================================
+
+==================================================
+[M2] Testing rounds and fixes
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Test everything, all types of tests, edge cases, 5 rounds,
+never change a test to match the answer."
+Done: (1) type check, lint, build for frontend and backend; (2) contract audit
+script: every frontend API call checked against backend routes and DTO fields
+(backend forbids unknown fields); (3) Playwright browser tests per role and page
+asserting exact request payloads; (4) 375px/1280px sweep with worst-case data,
+axe accessibility checks and console-error checks; (5) full regression, run 3x.
+Bugs found and fixed: phone could not be removed but UI said saved; footer and
+navbar linked roles to pages they cannot open; text contrast below WCAG AA;
+inline links without underline; long words scrolled pages sideways; like button
+and star ratings had wrong accessible names; field errors not announced.
+Added: itinerary PDF export (print layout), airline profile/policies, edit flight,
+review edit/delete, author pages, attraction suggestions.
+Reviewed by Omar.
+==================================================

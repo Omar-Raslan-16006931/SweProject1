@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock, Copy } from "lucide-react";
+import { ArrowLeft, Clock, Copy, FileDown } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -47,7 +47,7 @@ function PublicItinerary() {
 
   return (
     <FadeIn>
-      <Link href="/itineraries/explore" className="inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink">
+      <Link href="/itineraries/explore" className="print-hide inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink">
         <ArrowLeft size={16} strokeWidth={1.5} />
         Explore
       </Link>
@@ -58,8 +58,10 @@ function PublicItinerary() {
           <p className="mt-2 text-[15px] text-ink-2">
             {formatDate(it.startDate)} · {it.dayCount} {it.dayCount === 1 ? "day" : "days"} · by <Link href={`/blog/authors/${it.author.id}`} className="hover:underline">{it.author.name}</Link>
           </p>
-          {!mine && <div className="mt-2"><ReportButton targetType="itinerary" targetId={it.id} ownerId={it.author.id} /></div>}
+          {!mine && <div className="print-hide mt-2"><ReportButton targetType="itinerary" targetId={it.id} ownerId={it.author.id} /></div>}
         </div>
+        <div className="print-hide flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => window.print()} icon={<FileDown size={16} strokeWidth={1.5} />}>PDF</Button>
         {mine ? (
           <ButtonLink href={`/itineraries/${it.id}`} variant="secondary">Edit my itinerary</ButtonLink>
         ) : user?.role === "user" ? (
@@ -67,6 +69,7 @@ function PublicItinerary() {
         ) : !user ? (
           <ButtonLink href={`/login?next=${encodeURIComponent(`/itineraries/public/${it.id}`)}`} variant="secondary">Log in to copy</ButtonLink>
         ) : null}
+        </div>
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_320px]">

@@ -9,7 +9,7 @@ import { quick } from "@/lib/motion";
 /** Read-only stars: <Stars value={4.3} /> */
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
-    <span className="inline-flex gap-0.5" aria-label={`${value.toFixed(1)} out of 5`}>
+    <span role="img" className="inline-flex gap-0.5" aria-label={`${value.toFixed(1)} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star key={n} size={size} strokeWidth={1.5} className={n <= Math.round(value) ? "fill-ink text-ink" : "text-ink/20"} />
       ))}

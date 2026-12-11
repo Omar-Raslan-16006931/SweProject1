@@ -25,6 +25,10 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 7. Optional: `npm run eval:check-bonus` runs 35 API checks of the bonus features against this data and undoes
    every change it makes (tested locally: 35/35).
 
+8. Optional: with the frontend running (`npm run build && npm start` in `frontend/`), run
+   `npx playwright test -c playwright.real.config.ts` in `frontend/`. These are 7 browser checks against the real
+   backend and this data (tested locally: 7/7).
+
 > Tested end to end on a local MongoDB on 2026-12-11: seed, reset and reapply all pass, and the backend suites
 > pass 203/203 and 292/292. Without `stripe listen` each payment waits 20 s, so the seed takes about 8 minutes;
 > with `stripe listen` running it is much faster.

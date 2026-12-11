@@ -141,7 +141,7 @@ function ItineraryDetail() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <p className="font-mono text-xs text-muted">{it.countries.join(" · ")}</p>
-          <h1 className="mt-2 text-[32px] leading-tight font-medium tracking-[-0.02em] break-words">{it.title}</h1>
+          <h1 className="mt-2 text-[32px] leading-tight font-medium tracking-[-0.02em] wrap-anywhere">{it.title}</h1>
           <p className="mt-2 text-[15px] text-ink-2">
             {formatDate(it.startDate)}
             {it.endDate && it.endDate !== it.startDate && <> to {formatDate(it.endDate)}</>} · {it.dayCount} {it.dayCount === 1 ? "day" : "days"}
@@ -190,8 +190,8 @@ function ItineraryDetail() {
                         {a.time ? a.time : <Clock size={14} strokeWidth={1.5} aria-label="No time set" />}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-ink break-words">{a.name}</p>
-                        {a.description && <p className="mt-0.5 break-words whitespace-pre-line text-ink-2">{a.description}</p>}
+                        <p className="text-ink wrap-anywhere">{a.name}</p>
+                        {a.description && <p className="mt-0.5 wrap-anywhere whitespace-pre-line text-ink-2">{a.description}</p>}
                         {a.images.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-2">
                             {a.images.map((im) => (
@@ -322,7 +322,7 @@ function ItineraryDetail() {
           onSubmit={submitWith((b) => (editing.day ? api.patch<Itinerary>(`/itineraries/${id}/days/${editing.day.id}`, b) : api.post<Itinerary>(`/itineraries/${id}/days`, b)), editing.day ? "Day saved" : "Day added")} />
       )}
       {editing?.kind === "activity" && (
-        <ActivityForm open activity={editing.activity} currencies={currencies} defaultCurrency={currency} onClose={() => setEditing(null)}
+        <ActivityForm open activity={editing.activity} cityId={editing.day.cityId} currencies={currencies} defaultCurrency={currency} onClose={() => setEditing(null)}
           onSubmit={submitWith((b) => (editing.activity ? api.patch<Itinerary>(`/activities/${editing.activity.id}`, b) : api.post<Itinerary>(`/itineraries/${id}/days/${editing.day.id}/activities`, b)), editing.activity ? "Activity saved" : "Activity added")} />
       )}
       {editing?.kind === "budget" && (

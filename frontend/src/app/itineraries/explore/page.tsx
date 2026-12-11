@@ -89,7 +89,7 @@ function Explore() {
             {data.items.map((it) => (
               <Card key={it.id} hover className="relative p-6">
                 <p className="font-mono text-xs text-muted">{it.countries.join(" · ")}</p>
-                <Link href={`/itineraries/public/${it.id}`} className="mt-3 block text-[17px] font-medium break-words text-ink after:absolute after:inset-0">{it.title}</Link>
+                <Link href={`/itineraries/public/${it.id}`} className="mt-3 block text-[17px] font-medium wrap-anywhere text-ink after:absolute after:inset-0">{it.title}</Link>
                 <p className="mt-2 text-sm text-ink-2">{it.cities.map(cityName).join(", ") || "No days yet"}</p>
                 <p className="mt-3 text-xs text-muted">
                   {formatDate(it.startDate)} · <span className="font-mono tabular-nums">{it.days}</span> {it.days === 1 ? "day" : "days"} · by {it.author.name}

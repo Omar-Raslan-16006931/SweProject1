@@ -38,7 +38,7 @@ function LoginForm() {
     <AuthCard
       title="Log in"
       subtitle="Manage your bookings and trip plans"
-      footer={<>New here? <Link href="/register" className="text-brand-700 underline-offset-4 hover:underline">Create an account</Link></>}
+      footer={<>New here? <Link href="/register" className="text-brand-700 underline underline-offset-4 hover:text-brand-600">Create an account</Link></>}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {expired && !error && <Alert tone="info">Your session expired after 30 minutes of inactivity. Please log in again</Alert>}

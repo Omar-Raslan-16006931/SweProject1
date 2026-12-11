@@ -97,7 +97,7 @@ export function Reports() {
                     {r.target?.hidden && <Badge tone="danger">Hidden</Badge>}
                     <span>Reported by {r.reporter?.name ?? "a deleted account"} · {timeAgo(r.createdAt)}</span>
                   </div>
-                  <p className="mt-3 line-clamp-3 text-[15px] break-words">
+                  <p className="mt-3 line-clamp-3 text-[15px] wrap-anywhere">
                     {r.targetType === "review" && r.target?.rating ? <span className="font-mono">{r.target.rating}/5 · </span> : null}
                     {preview}
                   </p>

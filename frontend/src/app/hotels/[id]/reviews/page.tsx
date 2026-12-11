@@ -13,6 +13,8 @@ import { formatDate } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { ReportButton } from "@/components/blog/ReportButton";
+import { OwnReviewActions } from "@/components/reviews/OwnReviewActions";
+import { useAuth } from "@/lib/auth";
 
 interface Review {
   id: string;
@@ -32,6 +34,7 @@ interface HotelReviews extends Paginated<Review> {
 export default function HotelReviewsPage() {
   const { id } = useParams<{ id: string }>();
   const [page, setPage] = useState(1);
+  const { user } = useAuth();
   const { data: hotel } = useApi<{ name: string }>(`/hotels/${id}`);
   const { data, loading, error, reload } = useApi<HotelReviews>(`/hotels/${id}/reviews`, { page });
 
@@ -74,7 +77,7 @@ export default function HotelReviewsPage() {
                       {r.text && <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line text-ink">{r.text}</p>}
                       <div className="mt-3 flex items-center justify-between gap-2">
                         <p className="text-sm text-ink-2">{r.author.name ?? "Guest"}</p>
-                        <ReportButton targetType="review" targetId={r.id} ownerId={r.author.id} />
+                        {user?.id === r.author.id ? <OwnReviewActions review={r} onChanged={reload} /> : <ReportButton targetType="review" targetId={r.id} ownerId={r.author.id} />}
                       </div>
                     </Card>
                   ))}

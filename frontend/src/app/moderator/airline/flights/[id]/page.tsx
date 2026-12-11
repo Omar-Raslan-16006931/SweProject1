@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { RouteHeader } from "@/components/flights/RouteHeader";
+import { EditFlight } from "@/components/moderator/EditFlight";
 import { Container } from "@/components/layout/Container";
 import { RequireAuth } from "@/components/layout/RequireAuth";
 import { CabinFields, cabinErrors, cabinPayload, emptyCabin, type CabinForm } from "@/components/moderator/CabinFields";
@@ -41,6 +42,7 @@ function ModeratorFlight() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [editFlight, setEditFlight] = useState(false);
 
   const openEdit = (cabin: Cabin | null) => {
     setCabinErr({});
@@ -110,7 +112,12 @@ function ModeratorFlight() {
           <h1 className="font-mono text-[28px] font-medium">{f.flightNumber}</h1>
           <Badge tone={statusTone(f.status)}>{f.status}</Badge>
         </div>
-        {scheduled && <Button variant="secondary" className="text-danger" onClick={() => setConfirmCancel(true)}>Cancel flight</Button>}
+        {scheduled && (
+          <div className="flex gap-2">
+            <Button variant="secondary" icon={<Pencil size={16} strokeWidth={1.5} />} onClick={() => setEditFlight(true)}>Edit flight</Button>
+            <Button variant="secondary" className="text-danger" onClick={() => setConfirmCancel(true)}>Cancel flight</Button>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 rounded-2xl border border-line bg-surface p-6 sm:p-8">
@@ -205,6 +212,15 @@ function ModeratorFlight() {
           </div>
         )}
       </Modal>
+
+      {editFlight && (
+        <EditFlight
+          flight={f}
+          hasBookings={!!bookings?.total}
+          onClose={() => setEditFlight(false)}
+          onSaved={async () => { setEditFlight(false); toast("Flight updated"); await reload(); }}
+        />
+      )}
 
       <ConfirmModal
         open={confirmCancel}

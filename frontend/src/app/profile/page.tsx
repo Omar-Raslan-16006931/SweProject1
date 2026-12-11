@@ -43,6 +43,7 @@ function ProfileForm({ user }: { user: User }) {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Name is required";
     if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) next.phone = "7 to 15 digits, with an optional + at the start";
+    else if (!phone && user.phone) next.phone = "A saved phone number can be changed but not removed";
     setErrors(next);
     if (Object.keys(next).length) return;
 

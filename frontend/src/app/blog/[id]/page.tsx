@@ -158,9 +158,9 @@ export default function PostPage() {
           </div>
         )}
 
-        <h1 className="mt-6 text-[36px] leading-[1.1] font-medium tracking-[-0.02em] text-balance break-words">{post.title}</h1>
+        <h1 className="mt-6 text-[36px] leading-[1.1] font-medium tracking-[-0.02em] text-balance wrap-anywhere">{post.title}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-          <span><span className="text-ink-2">{post.author.name}</span> · {formatDate(post.date)}</span>
+          <span><Link href={`/blog/authors/${post.author.id}`} className="text-ink-2 hover:underline">{post.author.name}</Link> · {formatDate(post.date)}</span>
           {!published && <Badge>Draft</Badge>}
           {mine && (
             <span className="ml-auto flex gap-2">
@@ -180,7 +180,7 @@ export default function PostPage() {
           </div>
         )}
 
-        <div className="mt-8 text-[16px] leading-[1.75] break-words whitespace-pre-line text-ink">{post.body}</div>
+        <div className="mt-8 text-[16px] leading-[1.75] wrap-anywhere whitespace-pre-line text-ink">{post.body}</div>
 
         {post.tags.length > 0 && (
           <div className="mt-8 flex flex-wrap gap-1.5">
@@ -199,15 +199,15 @@ export default function PostPage() {
                 onClick={traveler ? toggleLike : undefined}
                 disabled={!traveler || liking}
                 aria-pressed={post.likedByMe}
-                aria-label={post.likedByMe ? "Remove like" : "Like"}
                 className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 transition-colors hover:text-ink disabled:cursor-default"
               >
-                <Heart size={18} strokeWidth={1.5} className={post.likedByMe ? "fill-danger text-danger" : ""} />
+                <Heart size={18} strokeWidth={1.5} aria-hidden className={post.likedByMe ? "fill-danger text-danger" : ""} />
+                <span className="sr-only">{post.likedByMe ? "Remove like" : "Like"}</span>
                 <span className="font-mono tabular-nums">{post.likeCount}</span>
               </motion.button>
               {!user && (
                 <span className="text-sm text-muted">
-                  <Link href={`/login?next=/blog/${post.id}`} className="text-brand-700 underline-offset-4 hover:underline">Log in</Link> to like and comment
+                  <Link href={`/login?next=/blog/${post.id}`} className="text-brand-700 underline underline-offset-4 hover:text-brand-600">Log in</Link> to like and comment
                 </span>
               )}
             </div>
@@ -247,7 +247,7 @@ export default function PostPage() {
                           </div>
                         </div>
                       ) : (
-                        <p className="mt-1 text-[15px] leading-relaxed break-words whitespace-pre-line text-ink-2">{c.body}</p>
+                        <p className="mt-1 text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-ink-2">{c.body}</p>
                       )}
                     </motion.li>
                   ))}

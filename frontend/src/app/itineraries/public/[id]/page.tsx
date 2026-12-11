@@ -54,9 +54,9 @@ function PublicItinerary() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <p className="font-mono text-xs text-muted">{it.countries.join(" · ")}</p>
-          <h1 className="mt-2 text-[32px] leading-tight font-medium tracking-[-0.02em] break-words">{it.title}</h1>
+          <h1 className="mt-2 text-[32px] leading-tight font-medium tracking-[-0.02em] wrap-anywhere">{it.title}</h1>
           <p className="mt-2 text-[15px] text-ink-2">
-            {formatDate(it.startDate)} · {it.dayCount} {it.dayCount === 1 ? "day" : "days"} · by {it.author.name}
+            {formatDate(it.startDate)} · {it.dayCount} {it.dayCount === 1 ? "day" : "days"} · by <Link href={`/blog/authors/${it.author.id}`} className="hover:underline">{it.author.name}</Link>
           </p>
           {!mine && <div className="mt-2"><ReportButton targetType="itinerary" targetId={it.id} ownerId={it.author.id} /></div>}
         </div>
@@ -83,7 +83,7 @@ function PublicItinerary() {
                   {d.activities.map((a) => (
                     <li key={a.id} className="flex items-start gap-4 py-3 text-sm">
                       <span className="flex w-12 font-mono text-xs text-muted tabular-nums">{a.time ?? <Clock size={14} strokeWidth={1.5} aria-label="No time set" />}</span>
-                      <span className="min-w-0 flex-1 break-words">
+                      <span className="min-w-0 flex-1 wrap-anywhere">
                         {a.name}
                         {a.description && <span className="mt-0.5 block text-ink-2">{a.description}</span>}
                         {a.images.length > 0 && (

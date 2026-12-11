@@ -71,7 +71,7 @@ export default function BlogPage() {
       {tag && (
         <p className="mb-6 text-sm text-ink-2">
           Showing posts tagged <span className="font-medium text-ink">#{tag}</span>{" "}
-          <button onClick={() => pickTag(tag)} className="cursor-pointer text-brand-700 underline-offset-4 hover:underline">Clear</button>
+          <button onClick={() => pickTag(tag)} className="cursor-pointer text-brand-700 underline underline-offset-4 hover:text-brand-600">Clear</button>
         </p>
       )}
 

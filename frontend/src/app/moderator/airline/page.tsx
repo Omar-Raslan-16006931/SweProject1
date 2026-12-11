@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { AirportSelect } from "@/components/flights/AirportSelect";
 import { Container } from "@/components/layout/Container";
 import { RequireAuth } from "@/components/layout/RequireAuth";
+import { AirlineProfile } from "@/components/moderator/AirlineProfile";
 import { CabinFields, cabinErrors, cabinPayload, emptyCabin, type CabinForm } from "@/components/moderator/CabinFields";
 import { Stagger } from "@/components/motion";
 import { Alert, Badge, Button, Card, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Pagination, Spinner, statusTone, Tabs } from "@/components/ui";
@@ -107,6 +108,7 @@ function CreateFlight({ open, onClose }: { open: boolean; onClose: () => void })
 
 /** FLT-05, FLT-29: the airline moderator's flights. */
 function AirlineDashboard() {
+  const [view, setView] = useState<"flights" | "airline">("flights");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
@@ -116,6 +118,8 @@ function AirlineDashboard() {
     <>
       <PageHeader title="Airline dashboard" subtitle="Your flights, cabins, seats and passengers" action={<Button icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setCreating(true)}>New flight</Button>} />
 
+      <Tabs className="mb-6" value={view} onChange={setView} options={[{ value: "flights", label: "Flights" }, { value: "airline", label: "Airline and policies" }]} />
+      {view === "airline" ? <AirlineProfile /> : <>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Tabs value={status || "all"} onChange={(v) => { setStatus(v === "all" ? "" : v); setPage(1); }} options={[{ value: "all", label: "All" }, { value: "Scheduled", label: "Scheduled" }, { value: "Departed", label: "Departed" }, { value: "Cancelled", label: "Cancelled" }]} />
       </div>
@@ -157,6 +161,7 @@ function AirlineDashboard() {
         </>
       )}
 
+      </>}
       <CreateFlight open={creating} onClose={() => setCreating(false)} />
     </>
   );

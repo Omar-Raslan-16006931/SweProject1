@@ -18,7 +18,7 @@
   --color-raised: #eceff4;   /* inputs on hover, active rows */
   --color-ink: #111827;      /* primary text */
   --color-ink-2: #4b5565;    /* secondary text */
-  --color-muted: #6b7487;    /* meta, captions, icons */
+  --color-muted: #5f6779;    /* meta, captions, icons (4.9:1 or more on every surface, WCAG AA) */
   --color-line: rgb(17 24 39 / 0.08); /* hairlines */
 
   --color-success: #16a34a;
@@ -46,6 +46,8 @@ body {
   font-family: var(--font-sans);
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
+  /* Very long words (pasted links, names with no spaces) wrap instead of pushing the page sideways */
+  overflow-wrap: anywhere;
 }
 
 ::selection {

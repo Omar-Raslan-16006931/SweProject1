@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Field, Input, Modal, Select, Textarea } from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import type { City } from "@/lib/hotels";
+import { useApi } from "@/lib/use-api";
 import { BUDGET_CATEGORIES, parseAmount, type Activity, type Budget, type BudgetCategory, type Day, type TransportCost } from "@/lib/itineraries";
 
 const fieldErrors = (err: unknown) => (err instanceof ApiError && err.errors?.length ? Object.fromEntries(err.errors.map((x) => [x.field, x.messages[0]])) : {});
@@ -26,7 +27,8 @@ function Actions({ saving, onClose, label }: { saving: boolean; onClose: () => v
 }
 
 /** ITN-08 to ITN-11: add or edit an activity. Time and cost are optional. */
-export function ActivityForm({ open, activity, currencies, defaultCurrency, onClose, onSubmit }: { open: boolean; activity: Activity | null; currencies: string[]; defaultCurrency: string; onClose: () => void; onSubmit: (body: Record<string, unknown>) => Promise<void> }) {
+export function ActivityForm({ open, activity, cityId, currencies, defaultCurrency, onClose, onSubmit }: { open: boolean; activity: Activity | null; cityId?: string; currencies: string[]; defaultCurrency: string; onClose: () => void; onSubmit: (body: Record<string, unknown>) => Promise<void> }) {
+  const { data: attractions } = useApi<{ _id: string; name: string }[]>(cityId && !activity ? "/attractions" : null, { cityId });
   const [form, setForm] = useState({ name: activity?.name ?? "", description: activity?.description ?? "", time: activity?.time ?? "", cost: activity?.cost != null ? String(activity.cost) : "", currency: activity?.currency ?? defaultCurrency });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +69,14 @@ export function ActivityForm({ open, activity, currencies, defaultCurrency, onCl
       <form onSubmit={submit} className="grid gap-4" noValidate>
         {error && <Alert>{error}</Alert>}
         <Field label="Name" error={errors.name}><Input autoFocus maxLength={150} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} invalid={!!errors.name} /></Field>
+        {!!attractions?.length && (
+          <div className="-mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-muted">Popular here:</span>
+            {attractions.slice(0, 6).map((a) => (
+              <button key={a._id} type="button" onClick={() => setForm({ ...form, name: a.name })} className="cursor-pointer rounded-md bg-raised px-2 py-1 text-xs text-ink-2 hover:text-ink">{a.name}</button>
+            ))}
+          </div>
+        )}
         <Field label="Description" hint="Optional"><Textarea rows={3} maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_110px]">
           <Field label="Time" hint="Optional" error={errors.time}><Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></Field>

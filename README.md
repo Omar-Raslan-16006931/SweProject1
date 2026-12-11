@@ -4,14 +4,16 @@ German International University · Faculty of Informatics and Computer Science
 **Software Project I, Winter 2026**
 
 A web-based travel platform that integrates flight booking, hotel booking, itinerary planning, budgeting
-and travel-content sharing. This repository currently contains **Milestone 1: Backend & API**
-(NestJS + MongoDB Atlas, documented and demonstrated through Swagger UI). The Next.js frontend is
-Milestone 2.
+and travel-content sharing. This repository contains the complete platform: the NestJS + MongoDB
+backend with its Swagger-documented REST API (Milestone 1) and the Next.js frontend (Milestone 2).
+For the final evaluation (seed data, accounts, reset and the steps right before the slot) see
+**[docs/EVALUATION.md](docs/EVALUATION.md)**.
 
 | Milestone | Scope | Deadline |
 |---|---|---|
 | 1 | NestJS backend, MongoDB schemas, REST API, Swagger | 20/11 |
 | 2 | Next.js frontend & integration | 11/12 |
+| Final | Evaluation with the official seed data | 12/12 |
 
 ---
 
@@ -201,7 +203,7 @@ Decisions made by the team where the official documents leave a gap:
 
 | # | Topic | Decision |
 |---|---|---|
-| 1 | Platform currency (PAY-04) | **USD** |
+| 1 | Platform currency (PAY-04) | **EGP**, as the final evaluation pack requires (USD until Milestone 2) |
 | 2 | Supported currencies (GEN-12, ITN-18) | As defined in PDF 5.1: the currency codes listed in the official `Countries.csv` (**EGP, AED, GBP, USD, EUR, JPY, SAR**); the seed derives them from that file |
 | 3 | Flight booking "Completed" (GEN-11) | When the last segment's flight has departed (FLT-30) |
 | 4 | Extra-baggage fee on round trips | Charged per segment at that segment airline's price per extra bag |
@@ -210,6 +212,7 @@ Decisions made by the team where the official documents leave a gap:
 | 7 | Demo data | Optional `npm run seed:demo`, separate from the required seed |
 | 8 | Extra supporting endpoints | notifications, report submission, admin provider (de)activation, reference-data lookups, cancellation previews (allowed by PDF 8.10) |
 | 9 | Sanity limits on input | Rejected with a 400: flights longer than 24 h or scheduled more than 3 years ahead; any single price above 100,000; cabins above 1,000 seats; more than 10 bags or 100 kg per bag; rooms above 20 guests or 20 beds; itinerary amounts above 1,000,000,000 or with more than 2 decimals; itinerary start dates more than 50 years back or 10 years ahead; passenger names without letters; a day's city must be in one of the itinerary's countries |
+| 10 | Luxor in the Seed List | The official datasets have no Luxor city or LXR airport; the evaluation seed adds exactly those two records, marked `source: "seed-list"`, only when they are missing |
 
 Smaller interpretation notes (kept consistent across the code):
 - Hotel availability/blocked ranges are expressed in **nights** (inclusive dates); a stay needs every night

@@ -9,7 +9,7 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 3. `backend/.env` must have the Atlas URI, Stripe **test** keys, the FXRatesAPI key, `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
    Platform currency is **EGP** (`PLATFORM_CURRENCY` in `backend/src/common/enums.ts`).
 4. Start everything (three terminals):
-   - `stripe listen --forward-to localhost:3001/api/payments/webhook` (copy its `whsec_...` into `STRIPE_WEBHOOK_SECRET` if it changed)
+   - `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,payment_intent.processing,payment_intent.canceled,refund.created,refund.updated,refund.failed,charge.refund.updated --forward-to localhost:3001/api/payments/webhook` (new Stripe CLI versions require `--events`; `start-eval.bat` runs this for you) (copy its `whsec_...` into `STRIPE_WEBHOOK_SECRET` if it changed)
    - backend: `npm run start:prod`
    - frontend: `npm run start`
 5. Seed (from `backend/`):

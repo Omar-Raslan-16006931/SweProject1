@@ -1,4 +1,16 @@
-# Frontend (Milestone 2)
+# Frontend
+
+## Hotel search smoke check (HTL-11, HTL-12, HTL-15)
+
+Use a local test database seeded from the backend with `npm run seed` and
+`npm run seed:demo`. Start both servers and open `/hotels` in the frontend.
+
+1. Search Cairo for one room and one guest. Choose tomorrow as check-in and
+   two nights later as check-out. With fresh demo data, Demo Nile Hotel should appear.
+2. Set the maximum nightly price to 59 EGP and leave the field. The demo hotel
+   should disappear. Raise the maximum to 60 EGP and verify that it reappears.
+3. Open the hotel and verify that the dates carry over and that the available
+   60 EGP room shows a 120 EGP total for two nights.
 
 Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + Framer Motion + anime.js + Lucide icons.
 Calm blue theme, **light mode only**. Quiet neutral surfaces, one blue accent used rarely.

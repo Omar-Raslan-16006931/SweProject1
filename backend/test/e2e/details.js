@@ -204,7 +204,7 @@ async function newUser(name, email) {
   const baby = { fullName: 'Baby', dateOfBirth: plusDays(-100), passportNumber: 'BB00001', type: 'infant' };
   r = await u1.post('/flight-bookings', body(f20, [adult(1, { extraBags: [{ weightKg: 23 }] }), adult(2), kid, baby]));
   check('FLT-21 summary = 3 seats x 200 + 10% infant 20 + 1 extra bag 25 = 645', r.status === 200 && r.data.fareTotal === 620 && r.data.baggageTotal === 25 && r.data.total === 645 && r.data.segments[0].seats === 3 && r.data.passengerCounts.infant === 1, r.data);
-  check('PAY-04 totals are in the single platform currency', r.data.currency === 'USD', r.data.currency);
+  check('PAY-04 totals are in the single platform currency', r.data.currency === 'EGP', r.data.currency);
   check('FLT-21 summary shows baggage allowance and nothing is held yet', r.data.segments[0].freeBags === 1 && r.data.segments[0].maxBagWeightKg === 23
     && (await anon.get(`/flights/${f20.id}`)).data.cabins.find((c) => c.class === 'Economy').seatsRemaining === 20, r.data.segments);
   r = await u1.post('/flight-bookings/hold', { outboundFlightId: f20.id, outboundCabinClass: 'Economy', returnFlightId: f10.id, returnCabinClass: 'Economy', passengers: [adult(1)] });
@@ -226,7 +226,7 @@ async function newUser(name, email) {
   const pc = await payAndConfirm(u1, 'flight', bk);
   r = await u1.get(`/flight-bookings/${bk}`);
   check('FLT-23 Confirmed with reference after the verified webhook', r.data.status === 'Confirmed' && /^FL-/.test(r.data.reference) && r.data.payment?.status === 'succeeded', r.data);
-  check('PAY-04 payment charged in USD', pc.pay.data.currency === 'USD' && pc.pay.data.amount === 620, pc.pay.data);
+  check('PAY-04 payment charged in EGP', pc.pay.data.currency === 'EGP' && pc.pay.data.amount === 620, pc.pay.data);
   check('PAY-01 a replayed webhook does not confirm twice', (await webhook('payment_intent.succeeded', { id: pc.pay.data.stripePaymentIntentId, object: 'payment_intent', status: 'succeeded' })).status === 200
     && (await anon.get(`/flights/${f20.id}`)).data.cabins.find((c) => c.class === 'Economy').seatsRemaining === 17);
   check('PAY-01 a paid booking cannot be paid again', (await u1.post('/payments', { bookingType: 'flight', bookingId: bk })).status === 409);
@@ -350,7 +350,7 @@ async function newUser(name, email) {
   check('HTL-16 dates outside the bookable range rejected', (await hb([{ roomId: rooms[1].id, adults: 1 }], plusDays(59), plusDays(63))).status === 409);
   r = await hb([{ roomId: rooms[0].id, adults: 2, childrenAges: [4] }, { roomId: rooms[2].id, adults: 2 }]);
   check('HTL-16/17 one reservation for 2 rooms: total = (101 + 103) x 3 nights, hold 10 min', r.status === 201 && r.data.total === 612 && r.data.nights === 3 && r.data.rooms.length === 2
-    && r.data.status === 'Pending Payment' && r.data.currency === 'USD', r.data);
+    && r.data.status === 'Pending Payment' && r.data.currency === 'EGP', r.data);
   const hres = r.data.id;
   check('HTL-18 a held room cannot be taken by someone else', (await u2.post('/hotel-bookings', { hotelId, checkIn: plusDays(22), checkOut: plusDays(25), rooms: [{ roomId: rooms[2].id, adults: 1 }, { roomId: rooms[3].id, adults: 1 }] })).status === 409);
   check('HTL-18 the rejected request held nothing (room 4 still free)', (await anon.get(`/hotels/${hotelId}/rooms/available?checkIn=${plusDays(22)}&checkOut=${plusDays(25)}`)).data.total === 10);

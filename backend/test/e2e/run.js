@@ -202,7 +202,7 @@ async function payAndConfirm(c, type, bookingId) {
   r = await winner.get(`/flight-bookings/${holdA.id}/e-ticket`);
   check('FLT-23 e-ticket PDF', r.status === 200 && r.data.slice(0, 4).toString() === '%PDF');
   const payDoc = await db.collection('payments').findOne({ booking: new mongoose.Types.ObjectId(holdA.id) });
-  check('PAY-01 only id/amount/currency/status stored (no card data)', payDoc && !('card' in payDoc) && payDoc.stripePaymentIntentId && payDoc.currency === 'USD', Object.keys(payDoc || {}));
+  check('PAY-01 only id/amount/currency/status stored (no card data)', payDoc && !('card' in payDoc) && payDoc.stripePaymentIntentId && payDoc.currency === 'EGP', Object.keys(payDoc || {}));
   // declined card then retry
   const holdB = won[1].data; const racerB = racers[raceRes.indexOf(won[1])];
   await racerB.post(`/bookings/flight/${holdB.id}/accept-policies`);
@@ -409,7 +409,7 @@ async function payAndConfirm(c, type, bookingId) {
   r = await anon.get('/itineraries/public/search?keyword=dubai&minDays=1&maxDays=5');
   check('ITN-21 public search by city keyword', r.data.items.some((x) => x.id === it), r.data);
   r = await anon.get(`/itineraries/public/${it}`);
-  check('ITN-21 guest views public itinerary with budget', r.data.author.name === 'User Uno' && r.data.budgetSummary?.currency === 'USD', r.data);
+  check('ITN-21 guest views public itinerary with budget', r.data.author.name === 'User Uno' && r.data.budgetSummary?.currency === 'EGP', r.data);
   r = await racers[0].post(`/itineraries/${it}/clone`);
   check('ITN-21 clone: private, credits author, independent', r.status === 201 && r.data.visibility === 'Private' && r.data.clonedFrom.authorName === 'User Uno' && r.data.days[0].activities[0].images.length === 1, r.data);
   const cloneId = r.data.id;

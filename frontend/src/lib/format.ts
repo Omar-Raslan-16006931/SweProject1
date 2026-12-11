@@ -34,8 +34,11 @@ export function timeAgo(value: string | Date) {
   return "just now";
 }
 
-/** "$1,250.00" / "EGP 1,250.00" */
-export function formatMoney(amount: number | null | undefined, currency = "USD") {
+/** "EGP 1,250.00" / "$1,250.00" */
+/** Every booking is priced and paid in this one currency (PAY-04). */
+export const PLATFORM_CURRENCY = "EGP";
+
+export function formatMoney(amount: number | null | undefined, currency = PLATFORM_CURRENCY) {
   if (amount == null) return "";
   try {
     return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);

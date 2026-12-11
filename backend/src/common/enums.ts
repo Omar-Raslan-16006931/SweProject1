@@ -106,8 +106,8 @@ export enum NotificationType {
   PROVIDER_REACTIVATED = 'provider_reactivated',
 }
 
-/** PAY-04: single platform currency (decided by the team: USD). */
-export const PLATFORM_CURRENCY = 'USD';
+/** PAY-04: single platform currency. EGP, as set by the final evaluation pack (was USD until M2). */
+export const PLATFORM_CURRENCY = 'EGP';
 
 /** GEN-08 */
 export const MAX_IMAGES_PER_ENTITY = 5;

@@ -118,7 +118,7 @@ function Editor({ airline, onSaved, toast }: { airline: Airline; onSaved: (a: Ai
         <h3 className="text-[15px] font-medium">Extra baggage</h3>
         {errs.bag && <Alert>{errs.bag}</Alert>}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Price per extra bag (USD)"><Input inputMode="decimal" value={bag.price} onChange={(e) => setBag({ ...bag, price: e.target.value })} /></Field>
+          <Field label="Price per extra bag (EGP)"><Input inputMode="decimal" value={bag.price} onChange={(e) => setBag({ ...bag, price: e.target.value })} /></Field>
           <Field label="Max extra bags per passenger"><Input type="number" min={0} max={10} value={bag.max} onChange={(e) => setBag({ ...bag, max: e.target.value })} /></Field>
         </div>
         <div><Button loading={busy === "bag"} onClick={saveBag}>Save</Button></div>

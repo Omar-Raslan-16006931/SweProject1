@@ -11,10 +11,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700",
-  secondary: "bg-surface text-ink border border-line hover:bg-raised",
+  primary: "bg-brand-600 text-white shadow-[0_1px_2px_rgb(16_24_40/0.18),inset_0_1px_0_rgb(255_255_255/0.14)] hover:bg-brand-700",
+  secondary: "bg-surface text-ink border border-ink/12 shadow-soft hover:bg-raised",
   ghost: "text-ink-2 hover:bg-raised hover:text-ink",
-  danger: "bg-danger text-white hover:bg-red-700",
+  danger: "bg-danger text-white shadow-[0_1px_2px_rgb(16_24_40/0.18)] hover:bg-red-700",
 };
 
 const sizes: Record<Size, string> = {

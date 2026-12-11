@@ -7,19 +7,20 @@
    text-ink-2, text-muted, border-line, bg-brand-600, font-mono ...
 ------------------------------------------------------------------- */
 @theme {
-  --color-brand-50: #eff5ff;
-  --color-brand-100: #dce8fe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  /* Calm blue: a little softer than pure "UI blue", still 5.6:1 on white for button text */
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #dbe6f8;
+  --color-brand-500: #4a7fd6;
+  --color-brand-600: #2d63c8;
+  --color-brand-700: #2453a8;
 
-  --color-canvas: #f5f7fa;   /* page background */
-  --color-surface: #ffffff;  /* cards */
-  --color-raised: #eceff4;   /* inputs on hover, active rows */
-  --color-ink: #111827;      /* primary text */
-  --color-ink-2: #4b5565;    /* secondary text */
-  --color-muted: #5f6779;    /* meta, captions, icons (4.9:1 or more on every surface, WCAG AA) */
-  --color-line: rgb(17 24 39 / 0.08); /* hairlines */
+  --color-canvas: #f1f3f6;   /* page background, one step darker so cards stand off it */
+  --color-surface: #fcfcfd;  /* cards: a calm, not-quite-pure white */
+  --color-raised: #e9edf2;   /* inputs on hover, active rows */
+  --color-ink: #0e1726;      /* primary text */
+  --color-ink-2: #3d4757;    /* secondary text */
+  --color-muted: #566072;    /* meta, captions, icons (5.7:1 on canvas, WCAG AA) */
+  --color-line: rgb(14 23 38 / 0.1); /* hairlines */
 
   --color-success: #16a34a;
   --color-warning: #b45309;
@@ -28,8 +29,10 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.05);
-  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.06);
+  /* Depth: soft, layered, tinted with the ink colour instead of pure black */
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.04);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 16px -6px rgb(16 24 40 / 0.1);
+  --shadow-float: 0 16px 36px -10px rgb(16 24 40 / 0.2), 0 4px 12px -4px rgb(16 24 40 / 0.08);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -49,6 +52,16 @@ body {
   /* Very long words (pasted links, names with no spaces) wrap instead of pushing the page sideways */
   overflow-wrap: anywhere;
 }
+
+/* Cards everywhere (Card and hand-built rounded-2xl surfaces) sit slightly above the page */
+.rounded-2xl.bg-surface.border,
+.rounded-2xl.border.bg-surface {
+  box-shadow: var(--shadow-card);
+}
+
+/* DateInput draws its own calendar button and popup */
+.date-input::-webkit-calendar-picker-indicator { display: none; }
+.date-input::-webkit-datetime-edit-fields-wrapper { padding: 0; }
 
 ::selection {
   background: var(--color-brand-100);

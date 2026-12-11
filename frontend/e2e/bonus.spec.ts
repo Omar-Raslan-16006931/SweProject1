@@ -109,17 +109,20 @@ test("ITN-27: link a confirmed booking to a day, then unlink it", async ({ page 
 
   await page.getByRole("button", { name: "Booking", exact: true }).click();
   const dlg = page.getByRole("dialog");
+  await expect(dlg.getByLabel("Booking")).toBeAttached(); // wait for the bookings to load
+  const choose = dlg.getByText("Choose a booking", { exact: true });
+  await expect(choose).toHaveCount(2); // the placeholder option and the dropdown's label
   await dlg.getByRole("button", { name: "Link booking" }).click();
-  await expect(dlg.getByText("Choose a booking", { exact: true })).toHaveCount(2); // placeholder option + error
+  await expect(choose).toHaveCount(3); // plus the form error
   expect(api.calls.filter((c) => c.method === "POST")).toEqual([]);
   await dlg.getByLabel("Booking").selectOption(FB);
   await dlg.getByRole("button", { name: "Link booking" }).click();
-  await expect(page.getByText("Flight CAI-LXR · TP-F1")).toBeVisible();
+  await expect(page.getByText("Flight CAI-LXR · TP-F1", { exact: true })).toBeVisible();
   expect(api.last("POST", /bookings$/)!.body).toEqual({ type: "flight", bookingId: FB });
 
   await page.getByRole("button", { name: "Unlink Flight CAI-LXR" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Delete|Remove/ }).click();
-  await expect(page.getByText("Flight CAI-LXR · TP-F1")).toBeHidden();
+  await expect(page.getByText("Flight CAI-LXR · TP-F1", { exact: true })).toBeHidden();
   expect(api.last("DELETE", /bookings\//)!.path).toBe(`/itineraries/${IT}/days/${D1}/bookings/${FB}`);
   expect(errors).toEqual([]);
 });

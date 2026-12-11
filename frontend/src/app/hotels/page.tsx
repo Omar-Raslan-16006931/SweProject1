@@ -111,7 +111,7 @@ function HotelSearch() {
                   <option value="rating:desc">Best rated</option>
                 </Select>
               </Field>
-              <Field label="Price per night (USD)">
+              <Field label="Price per night (EGP)">
                 <div className="grid grid-cols-2 gap-2">
                   <Input type="number" min={0} placeholder="Min" aria-label="Minimum price per night" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} onBlur={() => setFilter({ minPrice })} />
                   <Input type="number" min={0} placeholder="Max" aria-label="Maximum price per night" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} onBlur={() => setFilter({ maxPrice })} />

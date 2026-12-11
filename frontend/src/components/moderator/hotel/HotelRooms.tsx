@@ -137,7 +137,7 @@ function RoomEditor({ room, onPatch, onAvailability, onDelete }: { room: Room; o
   return (
     <div className="grid gap-5 border-t border-line bg-canvas/50 px-5 py-5">
       <div className="flex flex-wrap items-end gap-3">
-        <Field label="Price per night (USD)">
+        <Field label="Price per night (EGP)">
           <Input type="number" min={0.01} step="0.01" className="w-40" value={price} onChange={(e) => setPrice(e.target.value)} />
         </Field>
         <Button variant="secondary" disabled={Number(price) === room.pricePerNight || !(Number(price) > 0)} onClick={() => onPatch({ pricePerNight: Number(price) }, "Price updated")}>Save price</Button>
@@ -231,7 +231,7 @@ function CreateRoom({ hotelId, open, onClose, onCreated }: { hotelId: string; op
           <Field label="Beds" error={errors.beds}><Input type="number" min={1} value={form.beds} onChange={set("beds")} invalid={!!errors.beds} /></Field>
           <Field label="Max guests" error={errors.maxOccupancy}><Input type="number" min={1} value={form.maxOccupancy} onChange={set("maxOccupancy")} invalid={!!errors.maxOccupancy} /></Field>
         </div>
-        <Field label="Price per night (USD)" error={errors.pricePerNight}><Input type="number" min={0.01} step="0.01" value={form.pricePerNight} onChange={set("pricePerNight")} invalid={!!errors.pricePerNight} /></Field>
+        <Field label="Price per night (EGP)" error={errors.pricePerNight}><Input type="number" min={0.01} step="0.01" value={form.pricePerNight} onChange={set("pricePerNight")} invalid={!!errors.pricePerNight} /></Field>
         <p className="text-xs text-muted">After creating it, open the room and add the dates it can be booked</p>
         <div className="flex justify-end gap-3">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>

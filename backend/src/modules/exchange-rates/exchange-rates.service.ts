@@ -52,15 +52,19 @@ export class ExchangeRatesService {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body: any = await res.json();
       if (body?.success === false || !body?.rates) throw new Error(body?.description ?? body?.error ?? 'invalid response');
-      const rates: Record<string, number> = { [base]: 1 };
+      // Rates are relative to the base the API actually answered with. Some plans ignore the `base`
+      // parameter and always answer in USD; trusting our requested base then would be off by the EGP rate.
+      const answered = typeof body.base === 'string' && /^[A-Z]{3}$/.test(body.base) ? body.base : base;
+      const rates: Record<string, number> = { [answered]: 1 };
       for (const c of codes) {
         const v = Number(body.rates[c]);
-        if (c !== base && Number.isFinite(v) && v > 0) rates[c] = v;
+        if (c !== answered && Number.isFinite(v) && v > 0) rates[c] = v;
       }
+      if (!rates[base]) throw new Error(`no ${base} rate in the response`);
       const date = typeof body.date === 'string' ? body.date.slice(0, 10) : this.today();
       const doc = await this.model.findOneAndUpdate(
         { date },
-        { $set: { date, base, rates, fetchedAt: new Date() } },
+        { $set: { date, base: answered, rates, fetchedAt: new Date() } },
         { upsert: true, new: true },
       );
       this.logger.log(`Exchange rates cached for ${date}`);

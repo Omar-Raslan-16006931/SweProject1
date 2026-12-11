@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/layout/RequireAuth";
 import { HotelInfo } from "@/components/moderator/hotel/HotelInfo";
 import { HotelPolicies } from "@/components/moderator/hotel/HotelPolicies";
 import { HotelReservations } from "@/components/moderator/hotel/HotelReservations";
+import { HotelReviews } from "@/components/moderator/hotel/HotelReviews";
 import { HotelRooms } from "@/components/moderator/hotel/HotelRooms";
 import { FadeIn } from "@/components/motion";
 import { ErrorState, PageHeader, Spinner, Tabs } from "@/components/ui";
@@ -15,7 +16,7 @@ import { useAuth } from "@/lib/auth";
 import type { Hotel } from "@/lib/hotels";
 import { useApi } from "@/lib/use-api";
 
-type Tab = "reservations" | "rooms" | "details" | "policies";
+type Tab = "reservations" | "rooms" | "reviews" | "details" | "policies";
 
 /** Hotel moderator dashboard: reservations, rooms and availability, hotel details and photos, policies. */
 function HotelDashboard({ hotelId }: { hotelId: string }) {
@@ -44,6 +45,7 @@ function HotelDashboard({ hotelId }: { hotelId: string }) {
         options={[
           { value: "reservations", label: "Reservations" },
           { value: "rooms", label: "Rooms" },
+          { value: "reviews", label: "Reviews" },
           { value: "details", label: "Details" },
           { value: "policies", label: "Policies" },
         ]}
@@ -51,6 +53,7 @@ function HotelDashboard({ hotelId }: { hotelId: string }) {
       <FadeIn key={tab}>
         {tab === "reservations" && <HotelReservations hotelId={hotelId} />}
         {tab === "rooms" && <HotelRooms hotelId={hotelId} />}
+        {tab === "reviews" && <HotelReviews hotelId={hotelId} />}
         {tab === "details" && <HotelInfo hotel={hotel} onSaved={setData} />}
         {tab === "policies" && <HotelPolicies key={hotel.checkInTime + hotel.cancellationPolicy.length} hotel={hotel} onSaved={setData} />}
       </FadeIn>

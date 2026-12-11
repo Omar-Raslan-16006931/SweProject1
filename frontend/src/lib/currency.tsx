@@ -1,5 +1,7 @@
 "use client";
 
+import { PLATFORM_CURRENCY } from "./format";
+
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./auth";
 
@@ -13,10 +15,10 @@ interface CurrencyContextValue {
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
-/** Starts from the logged-in user's preferredCurrency, else the last choice saved in this browser, else USD. */
+/** Starts from the logged-in user's preferredCurrency, else the last choice saved in this browser, else the platform currency (EGP). */
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [currency, setCurrencyState] = useState("USD");
+  const [currency, setCurrencyState] = useState(PLATFORM_CURRENCY);
 
   useEffect(() => {
     let saved: string | null = null;

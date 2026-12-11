@@ -1,5 +1,6 @@
 "use client";
 
+import { FavouriteButton } from "@/components/favourites/FavouriteButton";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, BedDouble, Check, Clock, ReceiptText, Users } from "lucide-react";
 import Link from "next/link";
@@ -101,9 +102,12 @@ function HotelDetails() {
           <h1 className="mt-1 text-[32px] leading-tight font-medium tracking-[-0.02em]">{hotel.name}</h1>
           <p className="mt-1 text-[15px] text-ink-2">{hotel.address}</p>
         </div>
-        <Link href={`/hotels/${id}/reviews`} className="text-sm text-ink-2 underline-offset-4 hover:underline">
-          <RatingText rating={hotel.averageRating} count={hotel.ratingsCount} />
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href={`/hotels/${id}/reviews`} className="text-sm text-ink-2 underline-offset-4 hover:underline">
+            <RatingText rating={hotel.averageRating} count={hotel.ratingsCount} />
+          </Link>
+          <FavouriteButton type="hotel" targetId={id} />
+        </div>
       </FadeIn>
 
       {/* Photos */}
@@ -150,7 +154,7 @@ function HotelDetails() {
           <h2 className="text-lg font-medium">Rooms</h2>
           <div className="flex items-center gap-2">
             <Input type="date" aria-label="Check-in" className="w-40" min={isoDay()} value={checkIn} onChange={(e) => changeDates(e.target.value, checkOut)} />
-            <span className="text-muted">to</span>
+            <span className="shrink-0 text-muted">to</span>
             <Input type="date" aria-label="Check-out" className="w-40" min={checkIn || isoDay(1)} value={checkOut} onChange={(e) => changeDates(checkIn, e.target.value)} />
           </div>
         </div>

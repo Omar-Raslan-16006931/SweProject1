@@ -11,5 +11,7 @@ export class Review {
   @Prop({ default: '', maxlength: 1000 }) text: string;
   /** GEN-10: hidden content is visible only to its author and admins. */
   @Prop({ default: false, index: true }) hidden: boolean;
+  /** HTL-26 (bonus): one public reply from the hotel's moderator. */
+  @Prop({ type: Object, default: null }) reply?: { text: string; moderator: Types.ObjectId; repliedAt: Date } | null;
 }
 export const ReviewSchema = SchemaFactory.createForClass(Review);

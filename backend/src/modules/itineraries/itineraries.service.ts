@@ -9,7 +9,7 @@ import { User, displayName } from '../users/schemas/user.schema';
 import {
   CreateActivityDto, CreateBudgetDto, CreateDayDto, CreateItineraryDto, CreateTransportCostDto, ItineraryFlightSearchDto,
   ItineraryHotelSearchDto, PublicItinerarySearchDto, ReorderDayDto, UpdateActivityDto, UpdateBudgetDto, UpdateDayDto,
-  UpdateItineraryDto, UpdateTransportCostDto,
+  UpdateItineraryDto, UpdateTransportCostDto, LinkBookingDto,
 } from './dto/itinerary.dto';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { BudgetCategory, PLATFORM_CURRENCY, Role, Visibility } from '../../common/enums';
@@ -25,6 +25,16 @@ import { FlightsService } from '../flights/flights.service';
 import { money } from '../../common/utils/refund';
 
 const MAX_DAYS = 60; // ITN-05
+
+export interface LinkedInfo {
+  type: 'flight' | 'hotel';
+  label: string;
+  reference?: string | null;
+  status: string;
+  amount: number;
+  currency: string;
+  counts: boolean;
+}
 
 @Injectable()
 export class ItinerariesService {
@@ -89,6 +99,7 @@ export class ItinerariesService {
 
   async serialize(it: any, opts: { includeOwnerFields?: boolean } = {}) {
     const cities = new Map((await this.ref.listCities()).map((c: any) => [c._id, c.name]));
+    const linked = opts.includeOwnerFields ? await this.loadLinked(it) : new Map<string, LinkedInfo>();
     const owner = it.owner && typeof it.owner === 'object' && 'name' in it.owner ? it.owner : await this.users.findById(it.owner).select('name status').lean();
     const groups = this.cityGroups(it, cities);
     return {
@@ -116,6 +127,10 @@ export class ItinerariesService {
           currency: a.currency ?? null, images: a.images.map((im: any) => ({ id: String(im._id), url: im.url })),
         })),
         budgets: d.budgets.map((b: any) => ({ id: String(b._id), category: b.category, amount: b.amount, currency: b.currency, description: b.description })),
+        // ITN-27 (bonus): only the owner sees which of their bookings are linked
+        ...(opts.includeOwnerFields
+          ? { bookings: (d.bookings ?? []).map((lb: any) => ({ ...(linked.get(String(lb.booking)) ?? { label: 'Booking no longer exists', status: 'Missing', amount: 0, currency: PLATFORM_CURRENCY, counts: false }), id: String(lb._id), type: lb.type, bookingId: String(lb.booking) })) }
+          : {}),
       })),
       transportCosts: it.transportCosts.map((t: any) => ({
         id: String(t._id), mode: t.mode, fromCityId: t.fromCityId, toCityId: t.toCityId, amount: t.amount,
@@ -126,6 +141,81 @@ export class ItinerariesService {
       createdAt: it.createdAt,
       updatedAt: it.updatedAt,
     };
+  }
+
+  // ------------------------------------------------------------------ ITN-27 (bonus): link bookings to days
+
+  /** Live state of every booking linked in this itinerary (status can change after linking, e.g. cancelled). */
+  private async loadLinked(it: any): Promise<Map<string, LinkedInfo>> {
+    const links = it.days.flatMap((d: any) => d.bookings ?? []);
+    const out = new Map<string, LinkedInfo>();
+    if (!links.length) return out;
+    const db = this.itineraries.db;
+    const ids = (t: string) => links.filter((l: any) => l.type === t).map((l: any) => l.booking);
+    const [flights, hotelsRes] = await Promise.all([
+      db.collection('flight_bookings').find({ _id: { $in: ids('flight') } }).project({ reference: 1, status: 1, total: 1, currency: 1, segments: 1 }).toArray(),
+      db.collection('hotel_reservations').find({ _id: { $in: ids('hotel') } }).project({ reference: 1, status: 1, total: 1, currency: 1, hotel: 1, checkIn: 1, checkOut: 1 }).toArray(),
+    ]);
+    const hotelNames = new Map((await db.collection('hotels').find({ _id: { $in: hotelsRes.map((h) => h.hotel) } }).project({ name: 1 }).toArray()).map((h) => [String(h._id), h.name]));
+    const counts = (status: string) => status === 'Confirmed' || status === 'Completed';
+    for (const b of flights) {
+      const route = (b.segments ?? []).map((s: any) => `${s.flightNumber} ${s.departureAirport}-${s.arrivalAirport}`).join(', ');
+      out.set(String(b._id), { type: 'flight', label: `Flight ${route}`, reference: b.reference ?? null, status: b.status, amount: b.total, currency: b.currency, counts: counts(b.status) });
+    }
+    for (const r of hotelsRes) {
+      out.set(String(r._id), {
+        type: 'hotel', label: `${hotelNames.get(String(r.hotel)) ?? 'Hotel'}, ${formatDateOnly(r.checkIn)} to ${formatDateOnly(r.checkOut)}`,
+        reference: r.reference ?? null, status: r.status, amount: r.total, currency: r.currency, counts: counts(r.status),
+      });
+    }
+    return out;
+  }
+
+  /** My Confirmed / Completed bookings that are not linked to this itinerary yet. */
+  async linkableBookings(id: string, user: AuthUser) {
+    const it = await this.getOwned(id, user);
+    const already = new Set(it.days.flatMap((d: any) => (d.bookings ?? []).map((b: any) => String(b.booking))));
+    const db = this.itineraries.db;
+    const owner = new Types.ObjectId(user.id);
+    const ok = { $in: ['Confirmed', 'Completed'] };
+    const [flights, res] = await Promise.all([
+      db.collection('flight_bookings').find({ user: owner, status: ok }).sort({ travelDate: 1 }).limit(100).toArray(),
+      db.collection('hotel_reservations').find({ user: owner, status: ok }).sort({ checkIn: 1 }).limit(100).toArray(),
+    ]);
+    const fake = { days: [{ bookings: [...flights.map((b) => ({ type: 'flight', booking: b._id })), ...res.map((r) => ({ type: 'hotel', booking: r._id }))] }] };
+    const info = await this.loadLinked(fake);
+    return [...info.entries()]
+      .filter(([bid]) => !already.has(bid))
+      .map(([bookingId, v]) => ({ bookingId, ...v }));
+  }
+
+  async linkBooking(id: string, dayId: string, dto: LinkBookingDto, user: AuthUser) {
+    const it = await this.getOwned(id, user);
+    const day = it.days.find((d: any) => String(d._id) === dayId);
+    if (!day) throw notFound('Day');
+    const col = dto.type === 'flight' ? 'flight_bookings' : 'hotel_reservations';
+    const b = await this.itineraries.db.collection(col).findOne({ _id: new Types.ObjectId(dto.bookingId) });
+    if (!b || String(b.user) !== user.id) throw notFound(dto.type === 'flight' ? 'Flight booking' : 'Hotel reservation');
+    if (!['Confirmed', 'Completed'].includes(b.status)) {
+      throw new BadRequestException({ message: 'Only Confirmed or Completed bookings can be linked to an itinerary' });
+    }
+    if (it.days.some((d: any) => (d.bookings ?? []).some((x: any) => String(x.booking) === dto.bookingId))) {
+      throw new BadRequestException({ message: 'This booking is already linked to a day of this itinerary' });
+    }
+    (day as any).bookings.push({ type: dto.type, booking: b._id });
+    await it.save();
+    return this.serialize(it, { includeOwnerFields: true });
+  }
+
+  async unlinkBooking(id: string, dayId: string, bookingId: string, user: AuthUser) {
+    const it = await this.getOwned(id, user);
+    const day: any = it.days.find((d: any) => String(d._id) === dayId);
+    if (!day) throw notFound('Day');
+    const before = day.bookings.length;
+    day.bookings = day.bookings.filter((x: any) => String(x.booking) !== bookingId);
+    if (day.bookings.length === before) throw notFound('Linked booking');
+    await it.save();
+    return this.serialize(it, { includeOwnerFields: true });
   }
 
   // ------------------------------------------------------------------ CRUD (ITN-01, ITN-03, ITN-20)
@@ -415,7 +505,7 @@ export class ItinerariesService {
 
   // ------------------------------------------------------------------ budget summary (ITN-14, ITN-18, ITN-09)
 
-  private computeSummary(it: any, target: string, table: RateTable, cityNames: Map<string, string>) {
+  private computeSummary(it: any, target: string, table: RateTable, cityNames: Map<string, string>, linked = new Map<string, LinkedInfo>()) {
     const conv = (amt: number, cur: string) => this.fx.convert(amt, cur, target, table);
     const cats = Object.values(BudgetCategory);
     const zero = () => Object.fromEntries(cats.map((c) => [c, 0])) as Record<BudgetCategory, number>;
@@ -425,7 +515,13 @@ export class ItinerariesService {
       const c = zero();
       for (const b of d.budgets) c[b.category as BudgetCategory] += conv(b.amount, b.currency);
       for (const a of d.activities) if (a.cost !== null && a.cost !== undefined) c[BudgetCategory.ACTIVITIES] += conv(a.cost, a.currency ?? target);
-      const transport = it.transportCosts.filter((t: any) => String(t.dayId) === String(d._id)).reduce((s: number, t: any) => s + conv(t.amount, t.currency), 0);
+      let transport = it.transportCosts.filter((t: any) => String(t.dayId) === String(d._id)).reduce((s: number, t: any) => s + conv(t.amount, t.currency), 0);
+      for (const lb of d.bookings ?? []) {
+        const b = linked.get(String(lb.booking));
+        if (!b?.counts) continue; // cancelled or missing bookings no longer cost anything
+        if (b.type === 'hotel') c[BudgetCategory.ACCOMMODATION] += conv(b.amount, b.currency);
+        else transport += conv(b.amount, b.currency);
+      }
       cats.forEach((k) => (totals[k] += c[k]));
       intercity += transport;
       const dayTotal = cats.reduce((s, k) => s + c[k], 0) + transport;
@@ -447,7 +543,7 @@ export class ItinerariesService {
       byDay,
       cityGroups: groups,
       total: money(grand),
-      note: 'Activity costs are counted under activities; intercity transport is listed separately (ITN-14). Booking prices are not converted (PAY-04).',
+      note: 'Activity costs are counted under activities; intercity transport is listed separately (ITN-14). Linked hotel bookings count as accommodation and linked flights as intercity transport (ITN-27).',
     };
   }
 
@@ -456,7 +552,7 @@ export class ItinerariesService {
     const target = await this.ref.assertCurrency(currency ?? (await this.preferredCurrency(user)), 'currency');
     const table = await this.fx.getRates();
     const cities = new Map((await this.ref.listCities()).map((c: any) => [c._id, c.name]));
-    return this.computeSummary(it, target, table, cities);
+    return this.computeSummary(it, target, table, cities, await this.loadLinked(it));
   }
 
   // ------------------------------------------------------------------ public itineraries (ITN-20, ITN-21)
@@ -512,7 +608,7 @@ export class ItinerariesService {
     try {
       const table = await this.fx.getRates();
       const cities = new Map((await this.ref.listCities()).map((c: any) => [c._id, c.name]));
-      view.budgetSummary = this.computeSummary(it, target, table, cities);
+      view.budgetSummary = this.computeSummary(it, target, table, cities, await this.loadLinked(it));
     } catch (e: any) {
       view.budgetSummary = null;
       view.budgetSummaryError = e?.response?.message ?? 'Exchange rates unavailable';

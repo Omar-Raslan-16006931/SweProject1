@@ -37,7 +37,7 @@ export function CabinFields({ value, onChange, onRemove, takenClasses, lockClass
       <Field label="Seats" error={errors?.seats}>
         <Input type="number" min={1} value={value.seats} onChange={set("seats")} invalid={!!errors?.seats} />
       </Field>
-      <Field label="Price (USD)" error={errors?.price}>
+      <Field label="Price (EGP)" error={errors?.price}>
         <Input type="number" min={0.01} step="0.01" value={value.price} onChange={set("price")} invalid={!!errors?.price} />
       </Field>
       <Field label="Free bags">

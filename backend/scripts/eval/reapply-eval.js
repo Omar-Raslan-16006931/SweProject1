@@ -43,7 +43,7 @@ const C = require('./common');
     const hold = await c.post('/flight-bookings/hold', {
       outboundFlightId: seed.ids.flights.F5,
       outboundCabinClass: 'Economy',
-      passengers: [{ fullName: 'Rana Reset', dateOfBirth: '1996-02-03', passportNumber: `H${Date.now().toString().slice(-8)}`, type: 'adult' }],
+      passengers: [{ fullName: 'Rana Youssef', dateOfBirth: '1996-02-03', passportNumber: `H${Date.now().toString().slice(-8)}`, type: 'adult' }],
     });
     C.log(`✓ HOLD-F5 ${hold.id} Pending Payment by U7 until ${hold.holdExpiresAt}`);
   }

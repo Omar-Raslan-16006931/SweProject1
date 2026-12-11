@@ -45,6 +45,12 @@ export class AdminBookingsQueryDto extends PaginationQueryDto {
   @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) to?: string;
 }
 
+/** BON-01 (bonus): analytics period, by payment confirmation date, both ends inclusive. Default: the last 30 days. */
+export class AnalyticsQueryDto {
+  @ApiPropertyOptional({ example: '2026-11-01' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'from must be YYYY-MM-DD' }) from?: string;
+  @ApiPropertyOptional({ example: '2026-12-31' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'to must be YYYY-MM-DD' }) to?: string;
+}
+
 export class ReportsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ['open', 'dismissed', 'hidden', 'deleted', 'all'], default: 'open' })
   @IsOptional() @IsIn(['open', 'dismissed', 'hidden', 'deleted', 'all'])

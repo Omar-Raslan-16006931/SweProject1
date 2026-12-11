@@ -21,6 +21,7 @@ interface Review {
   author: { id: string; name: string | null };
   rating: number;
   text?: string;
+  reply?: { text: string; repliedAt: string } | null;
   createdAt: string;
 }
 
@@ -75,6 +76,12 @@ export default function HotelReviewsPage() {
                         <span className="text-xs text-muted">{formatDate(r.createdAt)}</span>
                       </div>
                       {r.text && <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line text-ink">{r.text}</p>}
+                      {r.reply && (
+                        <div className="mt-4 border-l-2 border-brand-100 pl-4">
+                          <p className="text-xs text-muted">Reply from {hotel?.name ?? "the hotel"} · {formatDate(r.reply.repliedAt)}</p>
+                          <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-ink-2 wrap-anywhere">{r.reply.text}</p>
+                        </div>
+                      )}
                       <div className="mt-3 flex items-center justify-between gap-2">
                         <p className="text-sm text-ink-2">{r.author.name ?? "Guest"}</p>
                         {user?.id === r.author.id ? <OwnReviewActions review={r} onChanged={reload} /> : <ReportButton targetType="review" targetId={r.id} ownerId={r.author.id} />}

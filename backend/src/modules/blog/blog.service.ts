@@ -1,11 +1,12 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { Itinerary } from '../itineraries/schemas/itinerary.schema';
 import { Comment, Like, Post, PostDocument } from './schemas/blog.schemas';
 import { User, displayName } from '../users/schemas/user.schema';
 import { CommentDto, CreatePostDto, PostListQueryDto, UpdatePostDto } from './dto/blog.dto';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
-import { AccountStatus, PostStatus, Role } from '../../common/enums';
+import { AccountStatus, PostStatus, Role, Visibility } from '../../common/enums';
 import { isDuplicateKeyError, notFound } from '../../common/utils/errors';
 import { paginateQuery } from '../../common/utils/pagination';
 import { containsInsensitive } from '../../common/utils/regex';
@@ -19,6 +20,7 @@ export class BlogService {
     @InjectModel(Comment.name) private comments: Model<Comment>,
     @InjectModel(Like.name) private likes: Model<Like>,
     @InjectModel(User.name) private users: Model<User>,
+    @InjectModel(Itinerary.name) private itineraryModel: Model<Itinerary>,
     private uploads: UploadsService,
     private itineraries: ItinerariesService,
   ) {}
@@ -70,11 +72,36 @@ export class BlogService {
     return p;
   }
 
+  /** BLG-13 (bonus): only my own, public, visible itinerary can be attached (readers must be able to open it). */
+  private async attachable(itineraryId: string | null | undefined, user: AuthUser) {
+    if (itineraryId === undefined) return undefined;
+    if (itineraryId === null) return null;
+    const it = await this.itineraryModel.findById(itineraryId).select('owner visibility hidden').lean();
+    if (!it || String(it.owner) !== user.id) throw notFound('Itinerary');
+    if (it.visibility !== Visibility.PUBLIC || it.hidden) {
+      throw new BadRequestException({ message: 'Only a public itinerary can be attached to a post. Make it public first' });
+    }
+    return it._id;
+  }
+
+  /** The attached itinerary as readers see it; null when it is gone, private or hidden (the author still sees it, flagged). */
+  private async attachedItinerary(p: any, viewer?: AuthUser) {
+    if (!p.itinerary) return null;
+    const it = await this.itineraryModel.findById(p.itinerary).select('owner title countries startDate dayCount visibility hidden authorDeactivated').lean();
+    if (!it) return null;
+    const visible = it.visibility === Visibility.PUBLIC && !it.hidden && !it.authorDeactivated;
+    const isAuthor = viewer && String(p.author?._id ?? p.author) === viewer.id;
+    if (!visible && !isAuthor) return null;
+    return { id: String(it._id), title: it.title, countries: it.countries, startDate: it.startDate, dayCount: it.dayCount, visible };
+  }
+
   // ------------------------------------------------------------------ posts (BLG-01..BLG-04, BLG-08)
 
   async create(dto: CreatePostDto, user: AuthUser) {
     const status = dto.status ?? PostStatus.DRAFT;
+    const itinerary = await this.attachable(dto.itineraryId, user);
     const p = await this.posts.create({
+      itinerary: itinerary ?? null,
       author: user.id,
       title: dto.title,
       body: dto.body,
@@ -90,6 +117,8 @@ export class BlogService {
     if (dto.title !== undefined) p.title = dto.title;
     if (dto.body !== undefined) p.body = dto.body;
     if (dto.tags !== undefined) p.tags = dto.tags;
+    const itinerary = await this.attachable(dto.itineraryId, user);
+    if (itinerary !== undefined) p.itinerary = itinerary;
     if (dto.status && dto.status !== p.status) {
       p.status = dto.status;
       if (dto.status === PostStatus.PUBLISHED && !p.publishedAt) p.publishedAt = new Date();
@@ -129,6 +158,7 @@ export class BlogService {
       commentCount: p.commentsCount,
       likedByMe: liked,
       hidden: p.hidden,
+      itinerary: await this.attachedItinerary(p, viewer),
       comments,
       createdAt: p.createdAt,
       updatedAt: p.updatedAt,

@@ -39,7 +39,7 @@ test("create flight: validation before sending, one class per cabin, exact paylo
   await dlg.getByLabel("Departs (local time at departure airport)").fill("2026-12-20T08:00");
   await dlg.getByLabel("Arrives (local time at arrival airport)").fill("2026-12-20T12:30");
   await dlg.getByLabel("Seats").fill("150");
-  await dlg.getByLabel("Price (USD)").fill("220");
+  await dlg.getByLabel("Price (EGP)").fill("220");
   await dlg.getByRole("button", { name: "Add cabin" }).click();
   const classes = dlg.getByRole("combobox", { name: "Cabin", exact: true });
   await expect(classes.nth(1)).toHaveValue("Premium Economy");
@@ -136,10 +136,10 @@ test("airline policies: tier and baggage rules checked before sending", async ({
   expect(api.last("PUT", /cancellation-policy$/)!.body).toEqual({ tiers: [{ daysBefore: 7, refundPercent: 100 }, { daysBefore: 2, refundPercent: 50 }] });
 
   const bag = page.locator("section", { hasText: "Extra baggage" });
-  await bag.getByLabel("Price per extra bag (USD)").fill("0");
+  await bag.getByLabel("Price per extra bag (EGP)").fill("0");
   await bag.getByRole("button", { name: "Save" }).click();
   await expect(bag.getByText(/must be more than 0/)).toBeVisible();
-  await bag.getByLabel("Price per extra bag (USD)").fill("35.5");
+  await bag.getByLabel("Price per extra bag (EGP)").fill("35.5");
   await bag.getByLabel("Max extra bags per passenger").fill("11");
   await bag.getByRole("button", { name: "Save" }).click();
   await expect(bag.getByText("Max extra bags must be a whole number from 0 to 10")).toBeVisible();

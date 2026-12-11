@@ -204,7 +204,7 @@ function FlightSearch() {
                   <option value="duration">Shortest</option>
                 </Select>
               </Field>
-              <Field label="Seat price (USD)">
+              <Field label="Seat price (EGP)">
                 <div className="grid grid-cols-2 gap-2">
                   <Input type="number" min={0} placeholder="Min" aria-label="Minimum price" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} onBlur={() => applyFilters({ minPrice })} />
                   <Input type="number" min={0} placeholder="Max" aria-label="Maximum price" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} onBlur={() => applyFilters({ maxPrice })} />

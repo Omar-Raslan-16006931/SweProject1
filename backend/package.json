@@ -13,7 +13,11 @@
     "seed:demo": "ts-node -r tsconfig-paths/register src/database/seed-demo.ts",
     "lint": "tsc --noEmit -p tsconfig.json",
     "export:openapi": "ts-node -r tsconfig-paths/register src/scripts/export-openapi.ts",
-    "test:e2e": "node test/e2e/run.js && node test/e2e/details.js"
+    "test:e2e": "node test/e2e/run.js && node test/e2e/details.js",
+    "eval:seed": "node scripts/eval/seed-eval.js",
+    "eval:reset": "node scripts/eval/reset-eval.js",
+    "eval:reapply": "node scripts/eval/reapply-eval.js",
+    "eval:check-bonus": "node scripts/eval/check-bonus.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

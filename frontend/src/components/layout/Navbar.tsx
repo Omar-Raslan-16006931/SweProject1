@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, LogOut, Menu, PenLine, Ticket, User as UserIcon, X } from "lucide-react";
+import { Bell, ChevronDown, Heart, LogOut, Menu, PenLine, Ticket, User as UserIcon, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -129,6 +129,7 @@ export function Navbar() {
                       <MenuLink href="/profile" icon={<UserIcon {...icon} />} onClick={() => setMenuOpen(false)}>Profile</MenuLink>
                       {user.role === "user" && <MenuLink href="/bookings" icon={<Ticket {...icon} />} onClick={() => setMenuOpen(false)}>My bookings</MenuLink>}
                       {user.role === "user" && <MenuLink href="/blog/mine" icon={<PenLine {...icon} />} onClick={() => setMenuOpen(false)}>My posts</MenuLink>}
+                      {user.role === "user" && <MenuLink href="/favourites" icon={<Heart {...icon} />} onClick={() => setMenuOpen(false)}>Favourites</MenuLink>}
                       <div className="my-1 h-px bg-line" />
                       <button onClick={onLogout} className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-2 transition-colors hover:bg-raised hover:text-ink">
                         <LogOut {...icon} className="text-muted" />
@@ -156,7 +157,7 @@ export function Navbar() {
         {mobileOpen && (
           <motion.nav initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={spring} className="border-t border-line md:hidden">
             <Container className="flex flex-col py-2">
-              {[...links, ...(user ? [{ href: "/profile", label: "Profile" }, ...(user.role === "user" ? [{ href: "/bookings", label: "My bookings" }, { href: "/blog/mine", label: "My posts" }] : [])] : [{ href: "/login", label: "Log in" }, { href: "/register", label: "Sign up" }])].map((l) => (
+              {[...links, ...(user ? [{ href: "/profile", label: "Profile" }, ...(user.role === "user" ? [{ href: "/bookings", label: "My bookings" }, { href: "/blog/mine", label: "My posts" }, { href: "/favourites", label: "Favourites" }] : [])] : [{ href: "/login", label: "Log in" }, { href: "/register", label: "Sign up" }])].map((l) => (
                 <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="flex h-11 items-center text-[15px] text-ink">
                   {l.label}
                 </Link>

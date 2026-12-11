@@ -329,3 +329,18 @@ Added: itinerary PDF export (print layout), airline profile/policies, edit fligh
 review edit/delete, author pages, attraction suggestions.
 Reviewed by Omar.
 ==================================================
+
+==================================================
+[Final eval] Bonus features that need no outside service
+Tool: Claude (Anthropic), assisted Omar Raslan
+Prompt summary: "Implement the bonus features that don't need an email
+provider, just code." Also: platform currency set to EGP as the evaluation
+pack requires, and the Luxor city/airport the Seed List needs are added by the
+eval seed only when the official datasets lack them.
+Done: HTL-26 hotel moderator replies to reviews; BLG-13 attach a public
+itinerary to a post; BON-02 favourites for hotels and public itineraries;
+BON-01 admin analytics per airline and hotel; ITN-27 link Confirmed bookings
+to itinerary days and count them in the budget. Each has backend checks
+(ownership, status, roles) and a Playwright test asserting exact requests.
+Reviewed by Omar.
+==================================================

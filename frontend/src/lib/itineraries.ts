@@ -32,6 +32,20 @@ export interface Day {
   notes?: string;
   activities: Activity[];
   budgets: Budget[];
+  /** ITN-27 (bonus): owner view only */
+  bookings?: LinkedBooking[];
+}
+
+export interface LinkedBooking {
+  id: string;
+  type: "flight" | "hotel";
+  bookingId: string;
+  label: string;
+  reference?: string | null;
+  status: string;
+  amount: number;
+  currency: string;
+  counts: boolean;
 }
 
 export interface TransportCost {

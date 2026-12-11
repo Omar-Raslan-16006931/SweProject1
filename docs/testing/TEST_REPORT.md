@@ -1,21 +1,27 @@
-# Test report — Milestone 1 backend
+# Test report
 
-Every check below drives the real HTTP API of a running backend (NestJS + MongoDB) and asserts on the
-response and, where needed, on the database. Run on a freshly seeded local database.
+All results are from the final version (main), on 11 December 2026.
 
-| Suite | Passed | Total |
-|---|---|---|
-| Suite 1 — main flows (backend/test/e2e/run.js) | 203 | 203 |
-| Suite 2 — requirement details and edge cases (backend/test/e2e/details.js) | 292 | 292 |
-| **All** | **495** | **495** |
+| Suite | What it covers | Passed | Total |
+|---|---|---|---|
+| Backend suite 1 (`backend/test/e2e/run.js`) | main flows through the real HTTP API | 203 | 203 |
+| Backend suite 2 (`backend/test/e2e/details.js`) | requirement details and edge cases | 292 | 292 |
+| Evaluation data (`npm run eval:reset`) | every Seed List row, paid through real Stripe test mode | all rows | |
+| Bonus features (`npm run eval:check-bonus`) | HTL-26, BLG-13, BON-01, BON-02, ITN-27 against the evaluation data | 35 | 35 |
+| Frontend (`frontend/e2e`, Playwright) | every page and role against a stubbed API | 146 | 146 |
+| Frontend + real backend (`frontend/e2e-real`) | key pages per role, plus a real card payment and refund | 8 | 8 |
+
+Backend suites ran on a freshly seeded local MongoDB with the Stripe and exchange-rate fakes in
+`backend/test/e2e/fakes`. The evaluation data, bonus checks and real-backend browser checks ran against MongoDB
+Atlas with real Stripe test keys and `stripe listen`.
 
 How the external services were exercised:
 
 | Service | In the automated suites | Live check |
 |---|---|---|
-| Stripe (PAY-01..03) | Local stand-in for the Stripe API; webhooks are signed with the real Stripe SDK and verified by the backend | Not run: needs the team's Stripe test keys in `backend/.env` |
+| Stripe (PAY-01..03) | Local stand-in for the Stripe API; webhooks are signed with the real Stripe SDK and verified by the backend | Run with real test keys and `stripe listen`: PaymentIntents confirmed by signed webhooks, a card payment through Stripe Elements, and a refund that succeeded at Stripe |
 | FXRatesAPI (ITN-18) | Local stand-in, including a simulated outage (falls back to the last cached rates) | Run against the real `api.fxratesapi.com`: rates fetched, cached and used for conversion |
-| MongoDB | Local MongoDB | Seed and startup verified on the team's Atlas cluster |
+| MongoDB | Local MongoDB | The evaluation seed, reset and bonus checks ran on the team's Atlas cluster |
 
 How to run: see `backend/test/e2e/README.md` (`npm run test:e2e`). Never run the suites against the shared Atlas database.
 

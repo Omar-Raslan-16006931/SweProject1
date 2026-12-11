@@ -5,12 +5,12 @@ const { mkFlight, ECO } = require('./t3_flights');
 const { adult } = require('./t4_fbook');
 const jwt = require(path.join(CFG.backend, 'node_modules/jsonwebtoken'));
 
-module.exports = async function round3(ctx) {
+module.exports = async function permissionsAndRaces(ctx) {
   const admin = ctx.admin; const mod = ctx.airMod; const hm = ctx.hotelMod; const g = new Client(); const db = await dbc();
   let r;
 
   // ------------------------------------------------------------------ RBAC matrix over every endpoint
-  setSection('R3 — role/permission matrix (every endpoint x every role)');
+  setSection('Role/permission matrix (every endpoint x every role)');
   const user = await newUser('Matrix User');
   const roles = { G: g, U: user, A: admin, AM: mod, HM: hm };
   const X = () => new ObjectId().toString();
@@ -83,7 +83,7 @@ module.exports = async function round3(ctx) {
   check('GEN-13', 'no endpoint answers 500 to any role with an empty/invalid request', fiveHundreds.length === 0, fiveHundreds.slice(0, 10));
 
   // ------------------------------------------------------------------ sessions
-  setSection('R3 — tokens & sessions');
+  setSection('Tokens & sessions');
   const s = await newUser('Token user');
   const me = (await s.get('/auth/me')).data;
   const sid = (await db.collection('sessions').find({ user: new ObjectId(s.id) }).sort({ createdAt: -1 }).limit(1).toArray())[0]._id.toString();
@@ -130,7 +130,7 @@ module.exports = async function round3(ctx) {
   check('ACC-01', "cannot register a moderator's e-mail in another case", r.status === 409, r.status);
 
   // ------------------------------------------------------------------ money races
-  setSection('R3 — double payment / double refund races');
+  setSection('Double payment / double refund races');
   const F = (await mkFlight(mod, { from: 'CAI', to: 'FRA', dep: L(70, '09:00'), arr: L(70, '13:00'), cabins: [ECO(20, 333.33)] })).data;
   const pu = await newUser('Double payer');
   const b = (await pu.post('/flight-bookings/hold', { outboundFlightId: F.id, outboundCabinClass: 'Economy', passengers: [adult('Ann Smith'), adult('Bob Smith'), { ...adult('Baby Smith'), dateOfBirth: new Date(Date.now() - 300 * 86400000).toISOString().slice(0, 10), type: 'infant' }] })).data;
@@ -186,7 +186,7 @@ module.exports = async function round3(ctx) {
   check('HTL-06 / HTL-18', 'booking racing a block on the same night: exactly one wins', [rb1.status === 201, rb2.status === 200].filter(Boolean).length === 1, [rb1.status, rb2.status]);
 
   // ------------------------------------------------------------------ DST / time zones
-  setSection('R3 — daylight saving time');
+  setSection('Daylight saving time');
   r = await mkFlight(mod, { from: 'LHR', to: 'CDG', dep: '2027-03-28T01:30', arr: '2027-03-28T05:00' });
   check('FLT-03 / GEN-06', 'non-existent local time (London clocks jump 01:00->02:00 on 2027-03-28) rejected', r.status === 400, { s: r.status, dep: r.data?.departure?.localTime });
   r = await mkFlight(mod, { from: 'LHR', to: 'CDG', dep: '2027-03-27T23:00', arr: '2027-03-28T03:00' });
@@ -195,7 +195,7 @@ module.exports = async function round3(ctx) {
   check('FLT-03 / GEN-06', 'non-existent New York local time (2027-03-14 02:30) rejected', r.status === 400, r.status);
 
   // ------------------------------------------------------------------ files on disk
-  setSection('R3 — files are cleaned up');
+  setSection('Files are cleaned up');
   const fu = await newUser('File user');
   const post = (await fu.post('/posts', { title: 'pics', body: 'b' })).data;
   r = await fu.post(`/posts/${post.id}/images`, form('images', [{ buf: png(), type: 'image/png', name: 'a.png' }]));
@@ -209,14 +209,14 @@ module.exports = async function round3(ctx) {
   check('GEN-08', 'no directory listing of uploads', dirList.status === 404, dirList.status);
 
   // ------------------------------------------------------------------ CSV export injection
-  setSection('R3 — CSV export');
+  setSection('CSV export');
   const Fx = (await mkFlight(mod, { from: 'CAI', to: 'FRA', dep: L(72, '09:00'), arr: L(72, '13:00'), cabins: [ECO(5, 100)] })).data;
   const cu = await newUser('CSV user');
   r = await cu.post('/flight-bookings/hold', { outboundFlightId: Fx.id, outboundCabinClass: 'Economy', passengers: [adult('=HYPERLINK("http://evil")')] });
   check('FLT-29', 'formula-like passenger name cannot reach the CSV export', r.status === 400, r.status);
 
   // ------------------------------------------------------------------ Swagger completeness
-  setSection('R3 — Swagger documentation');
+  setSection('Swagger documentation');
   let spec;
   for (const p of ['/api/docs-json', '/api/docs/json', '/api-json']) { const x = await fetch(CFG.api + p); if (x.ok) { spec = await x.json(); break; } }
   const ops = Object.entries(spec?.paths ?? {}).flatMap(([p, o]) => Object.entries(o).map(([m, d]) => ({ p, m, d })));
@@ -226,7 +226,7 @@ module.exports = async function round3(ctx) {
   check('PDF 7.1', 'every endpoint is grouped under a Swagger tag', noTag.length === 0, noTag);
 
   // ------------------------------------------------------------------ global data invariants
-  setSection('R3 — whole-database consistency (after every test above)');
+  setSection('Whole-database consistency (after every test above)');
   await sleep(1500);
   const flights = await db.collection('flights').find({}).toArray();
   const fb = await db.collection('flight_bookings').find({}).toArray();

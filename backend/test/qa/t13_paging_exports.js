@@ -32,12 +32,12 @@ function pdfText(buf) {
   return out;
 }
 
-module.exports = async function round5(ctx) {
+module.exports = async function pagingAndExports(ctx) {
   const admin = ctx.admin; const mod = ctx.airMod; const g = new Client(); const db = await dbc();
   let r;
 
   // ------------------------------------------------------------------ pagination integrity with ties
-  setSection('R5 — paging never skips or repeats items (GEN-05), even when sort values tie');
+  setSection('Paging never skips or repeats items (GEN-05), even when sort values tie');
   const tok = u('Pagetok');
   await Promise.all(Array.from({ length: 23 }, (_, i) => g.post('/auth/register', { name: `${tok} ${i}`, email: `${u('pg')}@qa.test`, password: 'Passw0rd1', acceptTerms: true })));
   let pg = await allPages(admin, `/admin/accounts?q=${tok}`);
@@ -97,7 +97,7 @@ module.exports = async function round5(ctx) {
   check('FLT-03 / ACC-11', "moderator's flight list contains only their own airline's flights, each once", foreign === 0 && mine.unique === mine.total, { foreign, total: mine.total, unique: mine.unique });
 
   // ------------------------------------------------------------------ sort orders
-  setSection('R5 — sort orders');
+  setSection('Sort orders');
   const cheap = (await admin.post('/hotels', { name: 'Sort Cheap', address: 'x', cityId: 'frankfurt', countryCode: 'DE', starClass: 2 })).data;
   const dear = (await admin.post('/hotels', { name: 'Sort Dear', address: 'x', cityId: 'frankfurt', countryCode: 'DE', starClass: 5 })).data;
   for (const [h, price] of [[cheap, 40], [dear, 400]]) {
@@ -115,7 +115,7 @@ module.exports = async function round5(ctx) {
   check('BLG-02', 'blog list newest first', dates.every((d, i) => i === 0 || dates[i - 1] >= d), null);
 
   // ------------------------------------------------------------------ time zones on the departure side
-  setSection('R5 — flight dates at airports already in "tomorrow"');
+  setSection('Flight dates at airports already in "tomorrow"');
   const tokyoToday = localDate('Asia/Tokyo'); const tokyoYesterday = localDate('Asia/Tokyo', -1);
   if (tokyoToday !== D(0)) {
     r = await g.get(`/flights/search?from=HND&to=CDG&date=${D(0)}`);
@@ -130,7 +130,7 @@ module.exports = async function round5(ctx) {
   check('FLT-11 / GEN-06', "searching JFK for New York's local today is allowed (even if UTC is already tomorrow)", r.status === 200, r.status);
 
   // ------------------------------------------------------------------ documents produced for the user
-  setSection('R5 — e-ticket and CSV contents');
+  setSection('E-ticket and CSV contents');
   const EF = (await mkFlight(mod, { no: 'ET' + Math.floor(Math.random() * 9000 + 1000), from: 'CAI', to: 'JFK', dep: L(41, '23:15'), arr: L(42, '05:40'), cabins: [ECO(10, 650)] })).data;
   const et = await newUser('Ticket holder');
   const eb = (await et.post('/flight-bookings/hold', { outboundFlightId: EF.id, outboundCabinClass: 'Economy', passengers: [adult('Laila Hassan', { extraBags: [{ weightKg: 20 }] }), adult('Karim Hassan')] })).data;
@@ -141,7 +141,7 @@ module.exports = async function round5(ctx) {
   check('FLT-23', 'e-ticket names the booking reference', txt.includes(ref), txt.slice(0, 200));
   check('FLT-23', 'e-ticket lists every passenger', txt.includes('Laila Hassan') && txt.includes('Karim Hassan'), null);
   check('FLT-23 / GEN-06', 'e-ticket shows flight number and LOCAL departure/arrival times', txt.includes(EF.flightNumber) && txt.includes(`${D(41)} 23:15`) && txt.includes(`${D(42)} 05:40`), null);
-  check('FLT-23', 'e-ticket shows the amount paid (1300 + 50 bag = 1350.00 USD)', txt.includes('1350.00 USD'), null);
+  check('FLT-23', 'e-ticket shows the amount paid (1300 + 50 bag = 1350.00 EGP)', txt.includes('1350.00 EGP'), null);
   check('FLT-23', 'e-ticket download has a sensible file name', /attachment; filename=.*\.pdf/i.test(r.headers.get('content-disposition') ?? ''), r.headers.get('content-disposition'));
   r = await mod.get(`/flights/${EF.id}/passengers/export`);
   const lines = r.data.toString().trim().split(/\r?\n/);
@@ -153,7 +153,7 @@ module.exports = async function round5(ctx) {
   check('GEN-01', 'confirmation notification mentions the booking reference', conf && JSON.stringify(conf).includes(ref), conf);
 
   // ------------------------------------------------------------------ refund that fails at Stripe
-  setSection('R5 — refund failure is visible');
+  setSection('Refund failure is visible');
   const cr = await et.post(`/flight-bookings/${eb.id}/cancel`);
   const refund = (await et.get(`/flight-bookings/${eb.id}`)).data.refund;
   const st = await (await fetch(`${CFG.stripeFake}/__state`)).json();
@@ -165,7 +165,7 @@ module.exports = async function round5(ctx) {
   check('PAY-03 / GEN-01', 'the user is told the refund failed', r.data.items.some((n) => n.type === 'refund' && /fail/i.test(JSON.stringify(n))), r.data.items.filter((n) => n.type === 'refund'));
 
   // ------------------------------------------------------------------ input format edge cases
-  setSection('R5 — number and date formats');
+  setSection('Number and date formats');
   const fm = await makeModerator(admin, 'hotel_moderator', ctx.hotel2.id, 'fmthm');
   r = await fm.post(`/hotels/${ctx.hotel2.id}/rooms`, { number: 'D1', type: 'Double', beds: 1, maxOccupancy: 2, pricePerNight: 99.999 });
   check('HTL-03', 'price with 3 decimals rejected', r.status === 400, r.status);
@@ -183,7 +183,7 @@ module.exports = async function round5(ctx) {
   check('FLT-19', 'cabin class matched case-insensitively or rejected cleanly', r.status === 200 || r.status === 400, r.status);
 
   // ------------------------------------------------------------------ browser-facing behaviour
-  setSection('R5 — CORS and headers');
+  setSection('CORS and headers');
   const pre = await fetch(`${CFG.api}/api/auth/login`, { method: 'OPTIONS', headers: { origin: 'http://localhost:3000', 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' } });
   check('PDF 6 / ACC-19', 'frontend origin may call the API with credentials (CORS preflight)', pre.headers.get('access-control-allow-origin') === 'http://localhost:3000' && pre.headers.get('access-control-allow-credentials') === 'true', [pre.status, pre.headers.get('access-control-allow-origin')]);
   const evil = await fetch(`${CFG.api}/api/auth/me`, { headers: { origin: 'https://evil.example' } });

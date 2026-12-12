@@ -43,6 +43,10 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 > `[400]` for every webhook, `STRIPE_WEBHOOK_SECRET` in `backend\.env` does not match the secret `stripe listen`
 > prints: copy it in (`stripe listen --print-secret`) and restart the backend.
 
+> **Windows shortcuts:** `start-eval.bat` (repo root) starts Stripe forwarding, the backend and the frontend,
+> optionally resets the evaluation data, and opens the app, Swagger, Stripe and the handout.
+> `reapply-before-slot.bat` runs `eval:reapply` right before the slot.
+
 > **Luxor:** the Seed List uses Luxor (CAI -> LXR, a Luxor hotel, Luxor itinerary days), but the official
 > reference datasets have no Luxor city and no LXR airport. If they are missing, the seed adds exactly two
 > records, city `luxor` (EG) and airport `LXR` (Africa/Cairo), both marked `source: "seed-list"`, and prints a

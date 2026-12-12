@@ -33,6 +33,13 @@ export class FlightsController {
   }
 
   @Public()
+  @Get('upcoming')
+  @ApiOperation({ summary: 'Next scheduled flights with seats left, for the Recommended sections (at most 12)' })
+  upcoming(@Query('limit') limit?: string) {
+    return this.service.upcoming(limit ? Number(limit) : 6);
+  }
+
+  @Public()
   @Get('search')
   @ApiOperation({
     summary: 'Search flights: one-way / round-trip, passenger types, cabin filter, price filter, sorting (FLT-11, FLT-12, FLT-15)',

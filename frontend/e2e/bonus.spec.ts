@@ -126,3 +126,28 @@ test("ITN-27: link a confirmed booking to a day, then unlink it", async ({ page 
   expect(api.last("DELETE", /bookings\//)!.path).toBe(`/itineraries/${IT}/days/${D1}/bookings/${FB}`);
   expect(errors).toEqual([]);
 });
+
+test("Recommended: flights and hotels pages show recommended cards that open the right search or hotel", async ({ page }) => {
+  const errors = watchErrors(page);
+  const flight = {
+    id: "65f000000000000000000001", flightNumber: "PH101", airline: { name: "Pharaoh Air", code: "PH" }, durationMinutes: 65,
+    departure: { airport: "CAI", cityId: "cairo", localTime: "2026-12-17T08:00:00" },
+    arrival: { airport: "LXR", cityId: "luxor", localTime: "2026-12-17T09:05:00" },
+    cabins: [{ class: "Business", price: 3000, seatsRemaining: 8 }, { class: "Economy", price: 1000, seatsRemaining: 20 }],
+  };
+  const featured = { ...hotel, photos: [], averageRating: 4.5, ratingsCount: 11, priceFrom: 900, currency: "EGP" };
+  await fakeApi(page, null, [
+    { method: "GET", path: /^\/flights\/upcoming$/, reply: () => ({ body: [flight] }) },
+    { method: "GET", path: /^\/hotels\/featured$/, reply: () => ({ body: [featured] }) },
+  ]);
+  await page.goto("/flights");
+  const card = page.getByRole("link", { name: /PH101/ });
+  await expect(card).toHaveAttribute("href", "/flights?from=CAI&to=LXR&date=2026-12-17&adults=1");
+  await expect(card).toContainText("1,000"); // cheapest cabin with seats left
+  await page.goto("/hotels");
+  await expect(page.getByRole("link", { name: /Demo Nile Hotel/ })).toHaveAttribute("href", `/hotels/${ids.hotel}`);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Upcoming flights" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Top-rated hotels" })).toBeVisible();
+  expect(errors).toEqual([]);
+});

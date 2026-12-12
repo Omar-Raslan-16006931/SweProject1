@@ -11,13 +11,13 @@ rem Brave: M1 airline moderator
 start "" brave --new-window "%APP%/login"
 rem Brave Private: M3 hotel moderator
 start "" brave --incognito "%APP%/login"
-rem Edge: U2 (inactive-session test)
-start "" microsoft-edge:%APP%/login
+rem Chrome Guest: U2 (inactive-session test); a guest window keeps its own login
+start "" chrome --guest "%APP%/login"
 
 if exist "backend\scripts\eval\out\eval-handout.md" start "" notepad "backend\scripts\eval\out\eval-handout.md"
 
 echo.
-echo  Log in:   Chrome = U1 ^| Chrome Incognito = admin ^| Brave = M1 ^| Brave Private = M3 ^| Edge = U2
+echo  Log in:   Chrome = U1 ^| Chrome Incognito = admin ^| Brave = M1 ^| Brave Private = M3 ^| Chrome Guest = U2
 echo  Travelers: Travel2026    Moderators: Moderator2026    Admin: your ADMIN_PASSWORD
 echo.
 timeout /t 8 >nul

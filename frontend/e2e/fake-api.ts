@@ -68,6 +68,9 @@ export async function fakeApi(page: Page, role: Role | null, handlers: Handler[]
     { method: "GET", path: /^\/currencies$/, reply: () => ({ body: reference.currencies }) },
     { method: "GET", path: /^\/attractions$/, reply: () => ({ body: reference.attractions }) },
     ...handlers,
+    // Recommended sections (flights, hotels, home): empty unless a test supplies its own
+    { method: "GET", path: /^\/flights\/upcoming$/, reply: () => ({ body: [] }) },
+    { method: "GET", path: /^\/hotels\/featured$/, reply: () => ({ body: [] }) },
     ...(fallback ? [fallback] : []),
   ];
   await page.route("**/api/**", async (route) => {

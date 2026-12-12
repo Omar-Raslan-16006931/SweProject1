@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BedDouble, CalendarDays, NotebookPen, Plane } from "lucide-react";
 import Link from "next/link";
+import { RecommendedFlights, RecommendedHotels } from "@/components/home/Recommended";
 import { TripPreview } from "@/components/home/TripPreview";
 import { Container } from "@/components/layout/Container";
 import { Reveal } from "@/components/motion";
@@ -56,6 +57,14 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...softSpring, delay: 0.15 }}>
             <TripPreview />
           </motion.div>
+        </Container>
+      </section>
+
+      {/* Recommended */}
+      <section className="py-16 sm:py-20">
+        <Container className="grid gap-14">
+          <RecommendedFlights title="Upcoming flights" limit={3} cta />
+          <RecommendedHotels title="Top-rated hotels" limit={3} cta />
         </Container>
       </section>
 

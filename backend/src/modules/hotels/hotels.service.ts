@@ -10,7 +10,7 @@ import {
   PatchAvailabilityDto, UpdateHotelDto, UpdateRoomDto,
 } from './dto/hotel.dto';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
-import { Role } from '../../common/enums';
+import { PLATFORM_CURRENCY, Role } from '../../common/enums';
 import { conflict, forbidden, isDuplicateKeyError, notFound } from '../../common/utils/errors';
 import { addDays, eachNight, formatDateOnly, nightsBetween, parseDateOnly, todayInZone, todayUtc } from '../../common/utils/dates';
 import { paginateArray, paginateQuery } from '../../common/utils/pagination';
@@ -75,6 +75,18 @@ export class HotelsService {
       ratingsCount: h.ratingsCount,
       createdAt: h.createdAt,
     };
+  }
+
+  /** Recommended on the hotels and home pages: active hotels, best rated first, with their cheapest room. */
+  async featured(limit = 6) {
+    const n = Math.min(Math.max(Math.trunc(Number(limit)) || 6, 1), 12);
+    const list = await this.hotels.find({ active: true }).sort({ avgRating: -1, ratingsCount: -1, createdAt: 1 }).limit(n).lean();
+    const prices = await this.rooms.aggregate([
+      { $match: { hotel: { $in: list.map((h) => h._id) }, active: true } },
+      { $group: { _id: '$hotel', from: { $min: '$pricePerNight' } } },
+    ]);
+    const from = new Map(prices.map((p: any) => [String(p._id), p.from]));
+    return list.map((h) => ({ ...this.serializeHotel(h), priceFrom: from.get(String(h._id)) ?? null, currency: PLATFORM_CURRENCY }));
   }
 
   serializeRoom(r: any, nights?: number) {

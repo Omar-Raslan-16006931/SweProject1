@@ -29,6 +29,13 @@ export class HotelsController {
   }
 
   @Public()
+  @Get('featured')
+  @ApiOperation({ summary: 'Best-rated active hotels with their lowest nightly price, for the Recommended sections (at most 12)' })
+  featured(@Query('limit') limit?: string) {
+    return this.service.featured(limit ? Number(limit) : 6);
+  }
+
+  @Public()
   @Get('search')
   @ApiOperation({ summary: 'Search hotels by city/country, dates, guests and rooms; price & rating filters; sort (HTL-11, HTL-12)' })
   search(@Query() q: HotelSearchDto) {

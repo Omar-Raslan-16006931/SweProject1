@@ -83,10 +83,7 @@ goto waitfrontend
 :frontendup
 
 echo [6/6] Opening the app, Swagger, Stripe and the handout...
-start "" "http://localhost:3000"
-start "" "http://localhost:3001/api/docs"
-start "" "https://dashboard.stripe.com/test/payments"
-if exist "backend\scripts\eval\out\eval-handout.md" start "" notepad "backend\scripts\eval\out\eval-handout.md"
+call "%~dp0open-eval-tabs.bat"
 
 echo.
 echo ==================================================

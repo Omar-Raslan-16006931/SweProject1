@@ -84,6 +84,19 @@ export class FlightsService {
     };
   }
 
+  /** Recommended on the flights and home pages: the next scheduled flights of active airlines with seats left. */
+  async upcoming(limit = 6) {
+    const n = Math.min(Math.max(Math.trunc(Number(limit)) || 6, 1), 12);
+    const active = await this.airlines.find({ active: true }).lean();
+    const byId = new Map(active.map((a) => [String(a._id), a]));
+    const list = await this.flights
+      .find({ status: FlightStatus.SCHEDULED, departureTime: { $gt: new Date() }, airline: { $in: active.map((a) => a._id) }, 'cabins.available': { $gt: 0 } })
+      .sort({ departureTime: 1 })
+      .limit(n)
+      .lean();
+    return Promise.all(list.map((f) => this.serialize(f, { airline: byId.get(String(f.airline)) })));
+  }
+
   private validateTimes(departureUtc: Date, arrivalUtc: Date) {
     if (arrivalUtc.getTime() <= departureUtc.getTime()) {
       throw new BadRequestException({ message: 'Arrival must be after departure (compared in UTC)', field: 'arrivalLocal' });

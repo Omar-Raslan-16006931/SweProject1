@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { HotelStars, RatingText } from "@/components/hotels/HotelStars";
+import { RecommendedHotels } from "@/components/home/Recommended";
 import { Container } from "@/components/layout/Container";
 import { Stagger } from "@/components/motion";
 import { Alert, Button, Card, EmptyState, ErrorState, Field, Input, PageHeader, Pagination, Select, Spinner } from "@/components/ui";
@@ -98,7 +99,9 @@ function HotelSearch() {
       </form>
 
       {!searched ? (
-        <EmptyState icon={<BedDouble size={24} strokeWidth={1.5} />} title="Where are you staying" message="Pick a city and your dates to see hotels with free rooms" />
+        <div className="mt-12">
+          <RecommendedHotels title="Recommended hotels" />
+        </div>
       ) : (
         <div className="mt-10 grid gap-8 lg:grid-cols-[220px_1fr]">
           <aside className="lg:sticky lg:top-24 lg:self-start">

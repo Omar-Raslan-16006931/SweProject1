@@ -7,6 +7,7 @@ import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { AirportSelect } from "@/components/flights/AirportSelect";
 import { Counter } from "@/components/flights/Counter";
 import { FlightCard } from "@/components/flights/FlightCard";
+import { RecommendedFlights } from "@/components/home/Recommended";
 import { Container } from "@/components/layout/Container";
 import { Stagger } from "@/components/motion";
 import { Alert, Button, ButtonLink, EmptyState, ErrorState, Field, Input, PageHeader, Pagination, Select, Spinner, Tabs } from "@/components/ui";
@@ -241,7 +242,9 @@ function FlightSearch() {
       )}
 
       {!searched && (
-        <EmptyState icon={<PlaneTakeoff size={24} strokeWidth={1.5} />} title="Where to next" message="Pick your airports and dates to see available flights and seat prices" />
+        <div className="mt-12">
+          <RecommendedFlights title="Recommended flights" />
+        </div>
       )}
 
       {/* Selection bar */}

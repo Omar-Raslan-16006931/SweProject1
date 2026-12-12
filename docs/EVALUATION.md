@@ -46,6 +46,8 @@ Source: `SP1_Final_Evaluation_Student_Pack.xlsx` (Preparation Guide + Seed List)
 > **Windows shortcuts:** `start-eval.bat` (repo root) starts Stripe forwarding, the backend and the frontend,
 > optionally resets the evaluation data, and opens the app, Swagger, Stripe and the handout.
 > `reapply-before-slot.bat` runs `eval:reapply` right before the slot.
+> `open-eval-tabs.bat` opens one browser window per account (Chrome, Chrome Incognito, Brave, Brave Private, Edge)
+> at the login page, plus Swagger, Stripe and the handout; `start-eval.bat` runs it at the end.
 
 > **Luxor:** the Seed List uses Luxor (CAI -> LXR, a Luxor hotel, Luxor itinerary days), but the official
 > reference datasets have no Luxor city and no LXR airport. If they are missing, the seed adds exactly two
